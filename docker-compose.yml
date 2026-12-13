@@ -25,9 +25,11 @@ services:
       - "8000:8000"
     volumes:
       - .:/app
+      - media:/app/media
     depends_on:
       db:
         condition: service_healthy
 
 volumes:
+  media:
   postgres_data:

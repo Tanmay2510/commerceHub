@@ -1,9 +1,16 @@
+from django.conf import settings
+from django.conf.urls.static import static
 from django.urls import include, path
 
 urlpatterns = [
     path("health/", include("apps.core.urls")),
     path("api/", include("apps.accounts.urls")),
+    path("api/", include("apps.catalog.urls")),
 ]
+
+if settings.DEBUG:
+    # Uploaded images. In production the storage backend gives out bucket URLs instead.
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
 # Used for errors that happen outside a DRF view, such as an unknown URL.
 # With DEBUG on, Django shows its own debug pages instead.
