@@ -1,7 +1,7 @@
 # CommerceHub: assumptions
 
 Where the brief is open to interpretation, this is what the system does. Change one by its number.
-A1 to A30 were approved on 13 December 2026.
+A1 to A30 were approved on 13 December 2026. A31 to A37 were added in Slice 2 and approved on 13 December 2026.
 
 ## Pricing
 - **A1. Currency** is INR only.
@@ -45,6 +45,16 @@ A1 to A30 were approved on 13 December 2026.
 - **A26. Password-reset emails** go to the console/server log, since no mail provider is connected.
 - **A27. Browser tokens:** the React app keeps the access token in memory and the refresh token in localStorage. A script injection
   could read localStorage; httpOnly cookies would be safer but need CSRF handling. Recorded as a known trade-off.
+- **A31. Token lifetimes:** access 15 minutes, refresh 7 days. Refresh tokens are not rotated. A password-reset token works
+  once, for one hour.
+- **A32. Changing or resetting a password** blacklists all of that user's refresh tokens, so every device must log in again.
+  An access token already issued still works until it expires (at most 15 minutes, D28).
+- **A33. Deactivation is immediate.** The user is loaded from the database on every request, so even a valid access token stops
+  working. The same is true for a role change.
+- **A34. The email cannot be changed** through the profile, because it is the login and a new one would need verifying.
+- **A35. Nobody can deactivate themselves or change their own role,** including super admins.
+- **A36. Addresses are for customers only.** Admin accounts do not shop. A customer may have no default address.
+- **A37. Registration says when an email is taken** (409), as most shops do. Login and password reset never reveal it.
 
 ## Reporting
 - **A28. Revenue** is the grand total of orders with a SUCCEEDED payment, excluding CANCELLED and REFUNDED orders.

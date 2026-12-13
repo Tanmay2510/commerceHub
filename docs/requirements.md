@@ -10,17 +10,17 @@ Tick a line only when a test or a manual check proves it.
 - [ ] Important rules enforced on the server and in the database, not only in the UI [S2-S8]
 
 ## 2.1 Authentication and user management
-- [ ] Registration [S2]
-- [ ] Login [S2]
-- [ ] Logout / session handling [S2]
-- [ ] Profile management [S2]
-- [ ] Password change [S2]
-- [ ] Password reset [S2]
-- [ ] Roles: Super Admin, Admin, Customer [S1, S2]
+- [x] Registration [S2]
+- [x] Login [S2]
+- [x] Logout / session handling [S2]
+- [x] Profile management [S2]
+- [x] Password change [S2]
+- [x] Password reset [S2]
+- [x] Roles: Super Admin, Admin, Customer [S1, S2]
 - [ ] Role permissions on every protected endpoint [S2, S11]
 - [ ] Customers access only their own profile, cart, addresses, payments and orders [S2, S5, S6a, S8]
-- [ ] Account activation and deactivation [S2]
-- [ ] Meaningful validation and error responses [S1, S2]
+- [x] Account activation and deactivation [S2]
+- [x] Meaningful validation and error responses [S1, S2]
 
 ## 2.2 Products and categories
 - [ ] Create, update and deactivate products [S3]
@@ -117,7 +117,7 @@ Required order scenarios:
 - [ ] Able to explain: duplicate orders, stock concurrency, webhook idempotency, snapshots, authorisation, list speed
 
 ## 5. REST API
-- [ ] Authentication endpoints [S2]
+- [x] Authentication endpoints [S2]
 - [ ] Products and categories endpoints [S3]
 - [ ] Cart and checkout endpoints [S5, S6a]
 - [ ] Orders endpoints [S6a, S7]
@@ -146,7 +146,7 @@ Required order scenarios:
 - [ ] Publicly accessible during the review window [S12]
 
 ## 7. Automated tests
-- [ ] Authentication, role permissions and customer data isolation [S2]
+- [x] Authentication, role permissions and customer data isolation [S2]
 - [ ] Product/SKU validation and catalogue filtering [S3]
 - [ ] Cart totals, coupon validity and server-side prices [S5]
 - [ ] Checkout, order creation and duplicate requests [S6a, S6b]
