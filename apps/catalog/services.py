@@ -15,6 +15,7 @@ from apps.catalog.exceptions import (
     SlugRequired,
 )
 from apps.catalog.models import Category, Product, ProductImage
+from apps.inventory.services import create_inventory_item
 
 ERROR_FOR_CONSTRAINT = {
     "category_slug_unique": SlugAlreadyExists,
@@ -94,8 +95,11 @@ def _check_parent(parent: Category, category: Category | None = None) -> None:
 def create_product(data: dict[str, Any]) -> Product:
     # The SKU is part of the default slug, so two products may share a name.
     slug = data.get("slug") or slugify(f"{data['name']} {data['sku']}")[:255]
-    with unique_conflicts_as_domain_errors():
-        return Product.objects.create(**{**data, "slug": slug})
+    with unique_conflicts_as_domain_errors():  # Also a transaction: the product and its stock row exist together.
+        product = Product.objects.create(**{**data, "slug": slug})
+        # A plain call and not a signal: it is a required step, so it should be visible here (D14).
+        create_inventory_item(product)
+    return product
 
 
 def update_product(product: Product, changes: dict[str, Any]) -> Product:
