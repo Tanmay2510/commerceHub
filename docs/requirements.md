@@ -1,0 +1,189 @@
+# CommerceHub: requirements checklist
+
+Source: the assignment brief. `[S4]` is the slice that delivers the line (see `docs/plan.md`).
+Tick a line only when a test or a manual check proves it.
+
+## 1. Interfaces
+- [ ] Customer application: browse, search, cart, checkout, simulated payment, track orders [S9b]
+- [ ] Admin dashboard: products, categories, inventory, customers, orders, coupons, payments, reports [S9, S9b]
+- [ ] REST APIs suitable for web or mobile clients [S2-S9]
+- [ ] Important rules enforced on the server and in the database, not only in the UI [S2-S8]
+
+## 2.1 Authentication and user management
+- [ ] Registration [S2]
+- [ ] Login [S2]
+- [ ] Logout / session handling [S2]
+- [ ] Profile management [S2]
+- [ ] Password change [S2]
+- [ ] Password reset [S2]
+- [ ] Roles: Super Admin, Admin, Customer [S1, S2]
+- [ ] Role permissions on every protected endpoint [S2, S11]
+- [ ] Customers access only their own profile, cart, addresses, payments and orders [S2, S5, S6a, S8]
+- [ ] Account activation and deactivation [S2]
+- [ ] Meaningful validation and error responses [S1, S2]
+
+## 2.2 Products and categories
+- [ ] Create, update and deactivate products [S3]
+- [ ] Manage categories and subcategories [S3]
+- [ ] Images, descriptions, SKU and price [S3]
+- [ ] Unique SKU [S3]
+- [ ] Non-negative price validation [S3]
+- [ ] Valid category relationships [S3]
+- [ ] Search, filters, sorting and pagination [S3]
+- [ ] Order history survives product deactivation or removal [S3, S6a]
+
+## 2.3 Inventory (critical)
+- [ ] Track on-hand, reserved and available stock [S4]
+- [ ] Every adjustment records actor, timestamp, reason and quantity change [S4]
+- [ ] Stock additions and removals [S4]
+- [ ] Low-stock thresholds [S4]
+- [ ] Inventory movement history [S4]
+- [ ] Reserve stock during checkout [S6a]
+- [ ] Release on eligible cancellation [S7]
+- [ ] Release on payment failure [S8]
+- [ ] Release on reservation expiry [S8]
+- [ ] Prevent overselling of the last unit [S4, S6b]
+- [ ] Concurrency strategy explained and implemented [S4, S6b]
+
+Required inventory scenarios:
+- [ ] Two simultaneous purchases for the final item [S6b]
+- [ ] Cart quantity exceeds current stock [S6b]
+- [ ] Payment fails after reservation [S8]
+- [ ] Order cancellation releases stock exactly once [S7]
+- [ ] Admin adjusts stock while checkout is in progress [S6b]
+
+## 2.4 Cart and coupons
+- [ ] Add, update and remove cart items [S5]
+- [ ] Return item details, subtotal, discounts and final total [S5]
+- [ ] Coupon validity dates [S5]
+- [ ] Coupon usage limits [S5, S6b]
+- [ ] Coupon minimum order value [S5]
+- [ ] Coupon discount rules [S5]
+- [ ] Prices, discounts, tax, shipping and totals recalculated on the server [S5]
+- [ ] Client-submitted prices and totals never trusted [S5]
+- [ ] Product status and stock revalidated at checkout [S6a]
+
+## 2.5 Orders
+- [ ] Order created from the cart with a unique order number [S6a]
+- [ ] Immutable item price and name snapshots [S6a]
+- [ ] Billing and shipping address snapshots [S6a]
+- [ ] Statuses: Pending, Confirmed, Processing, Shipped, Delivered, Cancelled, Payment Failed, Refunded [S6a, S7]
+- [ ] Status history with who, when and why [S6a, S7]
+- [ ] Valid status transitions enforced [S7]
+
+Required order scenarios:
+- [ ] Product price changes after purchase [S6b]
+- [ ] Duplicate checkout request [S6a, S6b]
+- [ ] One cart item becomes unavailable [S6b]
+- [ ] Cancellation attempted after dispatch [S7]
+- [ ] Server error part-way through order creation [S6b]
+
+## 3.1 Payments
+- [ ] Simulated gateway: initiation [S8]
+- [ ] Simulated gateway: success and failure [S8]
+- [ ] Transaction reference [S8]
+- [ ] Payment history [S8]
+- [ ] Repeated webhooks have no duplicate payment or inventory effect [S8]
+- [ ] Idempotency key for checkout [S6a]
+- [ ] Idempotency key for payment [S8]
+- [ ] Payment and refund states separate from order state [S8]
+- [ ] Real-provider integration documented (signature verification, webhook retries) [S8]
+
+## 3.2 Admin dashboard
+- [ ] Totals from the database: customers, active products, orders, revenue, pending and cancelled orders, low stock [S9]
+- [ ] Recent orders and transactions [S9]
+- [ ] Daily or monthly sales summaries [S9]
+- [ ] Admins manage catalogue, inventory, orders, customers, coupons and payment records [S2-S9, S9b]
+- [ ] Order report: search, filter, sort and paginate [S9]
+- [ ] Order report: CSV export [S9]
+- [ ] No hardcoded numbers [S9]
+- [ ] No sensitive data exposed to unauthorised roles [S9, S11]
+
+## 3.3 Reporting
+- [ ] Daily sales [S9]
+- [ ] Monthly revenue [S9]
+- [ ] Best-selling products [S9]
+- [ ] Top categories [S9]
+- [ ] Order status distribution [S9]
+- [ ] Customer purchase history [S9]
+- [ ] ORM aggregation used; reporting indexes explained [S9]
+
+## 4. Engineering expectations
+- [ ] Python: type hints, comprehensions, generator, decorator, context manager, dataclass where natural [all]
+- [ ] Django/DRF: service layer, serializers, permissions, justified signal and middleware choices [all]
+- [ ] PostgreSQL: constraints, indexes, foreign keys, transactions, locking, migrations, query plans [S3-S10]
+- [ ] `select_related` / `prefetch_related`; no N+1 queries [S4, S9, S10]
+- [ ] Product list optimised for thousands of records [S10]
+- [ ] Able to explain: duplicate orders, stock concurrency, webhook idempotency, snapshots, authorisation, list speed
+
+## 5. REST API
+- [ ] Authentication endpoints [S2]
+- [ ] Products and categories endpoints [S3]
+- [ ] Cart and checkout endpoints [S5, S6a]
+- [ ] Orders endpoints [S6a, S7]
+- [ ] Payments endpoints [S8]
+- [ ] Admin inventory endpoints [S4]
+- [ ] Dashboard and report endpoints [S9]
+- [ ] Correct HTTP methods and status codes; consistent success and error formats [S1-S9]
+- [ ] Object-level permissions, pagination, filtering and sorting [S2-S9]
+- [ ] Interactive OpenAPI / Swagger documentation [S11]
+- [ ] No traces, secrets or payment credentials in responses [S1, S11]
+
+## 6. Docker and deployment
+- [ ] Django container [S1, S12]
+- [ ] PostgreSQL database [S1, S12]
+- [ ] Nginx or equivalent reverse proxy [S12]
+- [ ] Production Dockerfile and docker-compose.yml [S12]
+- [ ] Configuration through environment variables; safe `.env.example` only [S1, S12]
+- [ ] Persistent database storage and backups [S12]
+- [ ] Static files handled [S12]
+- [ ] Media files not on an ephemeral filesystem [S3, S12]
+- [ ] Migrations as a controlled release step [S12]
+- [ ] Production WSGI/ASGI server [S12]
+- [ ] HTTPS and secure settings [S11, S12]
+- [ ] Health checks for application and database [S1, S12]
+- [ ] Any paid plan or trial disclosed [S12]
+- [ ] Publicly accessible during the review window [S12]
+
+## 7. Automated tests
+- [ ] Authentication, role permissions and customer data isolation [S2]
+- [ ] Product/SKU validation and catalogue filtering [S3]
+- [ ] Cart totals, coupon validity and server-side prices [S5]
+- [ ] Checkout, order creation and duplicate requests [S6a, S6b]
+- [ ] Reservation, release and concurrent purchase [S4, S6b]
+- [ ] Repeated payment/webhook callbacks and cancellation [S7, S8]
+- [ ] Admin-only endpoints and invalid order transitions [S7, S11]
+- [ ] Instructions to run tests from a clean environment [S13]
+- [ ] Isolated test database; no production data [S1]
+
+## 8. README
+- [ ] Overview, assumptions and technology choices [S13]
+- [ ] Architecture diagram [S13]
+- [ ] Database ER diagram [S13]
+- [ ] Local setup, Docker commands and environment-variable reference [S13]
+- [ ] API documentation link and representative usage [S13]
+- [ ] Deployment, migrations, static/media and test instructions [S13]
+- [ ] Decisions: concurrency, transactions, idempotency, security, query optimisation [S13]
+- [ ] Known limitations, trade-offs and future improvements [S13]
+
+## 9. Video (5-8 minutes, own voice)
+- [ ] Architecture, 1 min
+- [ ] Key implementation, 2 min
+- [ ] Hard problem with code and tests, 1-2 min
+- [ ] Deployment: live app, API docs, hosting platform, 1 min
+- [ ] Trade-offs, 1 min
+- [ ] Link opens without requesting access; no secrets visible
+
+## 10. Submission
+- [ ] GitHub URL with meaningful commit history
+- [ ] Live application URL
+- [ ] Admin dashboard URL
+- [ ] API base URL
+- [ ] Swagger / OpenAPI URL
+- [ ] Hosting provider name
+- [ ] Database hosting and persistence note
+- [ ] Evaluator credentials shared privately
+- [ ] README, architecture diagram and ER diagram
+- [ ] Dockerfile, docker-compose.yml and .env.example
+- [ ] Test suite and instructions
+- [ ] Video link
