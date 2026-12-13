@@ -36,7 +36,7 @@ I am a MERN developer, new to Python, Django and PostgreSQL. In a 45–60 minute
 Python 3.12 · Django 5.2 LTS · Django REST Framework · djangorestframework-simplejwt (with token blacklist) · django-filter ·
 drf-spectacular · psycopg 3 · PostgreSQL 16 · gunicorn · whitenoise · django-storages (prod media) · pytest + pytest-django ·
 Docker + Docker Compose (services: `web`, `db`, `nginx`).
-Frontend: React + Vite + React Router, plain `fetch`, plain CSS. No Redux, no UI library.
+Frontend: React + Vite + React Router, plain `fetch`, Tailwind CSS. No Redux, no UI component library.
 
 ## Layout
 - `config/` settings split into `base.py`, `dev.py`, `prod.py` (chosen by `DJANGO_SETTINGS_MODULE`), `urls.py`, `wsgi.py`

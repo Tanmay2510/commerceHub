@@ -239,6 +239,13 @@ Entries marked (decide later) are settled in that slice and must be filled with 
 - Trade-off: no offline or cash payments.
 - Say it: "CONFIRMED means paid, with no exceptions."
 
+### D39. Tailwind CSS for frontend styling, without a component library
+- Why: styles sit next to the markup, so pages are quick to build and there are no separate CSS files to keep in step. The brief
+  puts correctness ahead of visual polish, so styling should take little time.
+- Rejected: plain CSS (more files and naming to manage); a component library (more code I did not write and would have to explain).
+- Trade-off: long class lists in the JSX, and one more build dependency.
+- Say it: "Tailwind keeps styling cheap, so the effort goes into the backend."
+
 ---
 
 ## Template for a new decision (Claude Code appends these during each slice)

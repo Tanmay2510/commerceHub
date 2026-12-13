@@ -148,7 +148,7 @@ These override the original prompts.
 ```
 Read CLAUDE.md, docs/plan.md and docs/decisions.md. Implement Slice S9b only: the React frontend in frontend/.
 
-- Vite + React + React Router, plain fetch, plain CSS. No other libraries unless you ask me first.
+- Vite + React + React Router, plain fetch, Tailwind CSS. No other libraries unless you ask me first.
 - One api.js helper: adds the access token, refreshes it once on a 401, and turns our error format into a readable message.
 - Customer pages: product list (search, category filter, sort, pagination), product detail, login, register, cart (quantities and
   coupon), checkout (choose or add an address), payment (simulate success or failure), order list, order detail with status
