@@ -9,6 +9,7 @@ from django.db import transaction
 from django.utils.text import slugify
 
 from apps.catalog.models import Category, Product
+from apps.inventory.models import InventoryItem, MovementType, StockMovement
 
 BATCH_SIZE = 1000
 
@@ -56,8 +57,30 @@ class Command(BaseCommand):
         first_number = Product.objects.filter(sku__startswith="SEED-").count() + 1
         products = self.generate_products(subcategories, range(first_number, first_number + count))
         # One INSERT per 1000 rows. bulk_create skips save() and the product service, which is fine for generated data.
-        Product.objects.bulk_create(products, batch_size=BATCH_SIZE)
+        created = Product.objects.bulk_create(products, batch_size=BATCH_SIZE)
+        self.create_stock(created, random.Random(first_number))
         self.stdout.write(self.style.SUCCESS(f"Created {count} products in {len(subcategories)} subcategories."))
+
+    def create_stock(self, products: list[Product], rng: random.Random) -> None:
+        """Stock rows plus the matching ledger lines, so the ledger adds up for seeded products too."""
+        items = InventoryItem.objects.bulk_create(
+            [InventoryItem(product=product, on_hand=rng.randint(0, 100)) for product in products],
+            batch_size=BATCH_SIZE,
+        )
+        StockMovement.objects.bulk_create(
+            [
+                StockMovement(
+                    inventory_item=item,
+                    movement_type=MovementType.ADJUSTMENT_ADD,
+                    on_hand_change=item.on_hand,
+                    reserved_change=0,
+                    reason="Opening stock (seed data)",
+                )
+                for item in items
+                if item.on_hand > 0
+            ],
+            batch_size=BATCH_SIZE,
+        )
 
     def get_or_create_subcategories(self) -> list[Category]:
         subcategories = []
