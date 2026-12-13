@@ -17,6 +17,8 @@ STORAGES = {
             "region_name": os.environ.get("S3_REGION_NAME") or None,
             # Only for providers other than AWS, such as Cloudflare R2 or MinIO.
             "endpoint_url": os.environ.get("S3_ENDPOINT_URL") or None,
+            # Image links are signed. Newer AWS regions and some other providers reject the old default, version 2.
+            "signature_version": "s3v4",
         },
     },
     # Setting STORAGES replaces Django's whole default, so this entry has to be repeated.

@@ -103,3 +103,13 @@ def test_production_settings_store_uploads_in_s3_and_not_on_disk(settings) -> No
     settings.STORAGES = prod.STORAGES
 
     assert isinstance(storages["default"], S3Storage)
+
+
+def test_production_image_links_use_signature_version_4() -> None:
+    """Signing happens locally, so this needs no bucket and no network."""
+    options = prod.STORAGES["default"]["OPTIONS"]
+    storage = S3Storage(
+        **{**options, "bucket_name": "images", "region_name": "ap-south-1", "access_key": "test", "secret_key": "test"}
+    )
+
+    assert "X-Amz-Algorithm=AWS4-HMAC-SHA256" in storage.url("products/1/photo.png")
