@@ -1,0 +1,30 @@
+# CommerceHub: deployment notes
+
+The full deployment guide is written in Slice 12. This file records rules that earlier slices already depend on.
+
+## Uploaded files (product images)
+
+**Permanent uploads must never sit on a container's own filesystem.** On most hosting platforms that disk is ephemeral: a
+redeploy, restart or move starts a fresh container, and every uploaded file is gone. Two replicas would also each see only
+their own uploads (D31).
+
+| Environment | Settings | Where uploads go |
+|---|---|---|
+| Development | `config.settings.dev` | The Docker volume `media`, mounted at `/app/media`. Django serves it at `/media/`. |
+| Production | `config.settings.prod` | An S3-compatible bucket, through django-storages. The API returns bucket URLs. |
+
+The database stores only the path (`products/12/<random>.png`), so the code is the same in both. Only the `STORAGES` setting
+differs.
+
+Production variables, with placeholders in `.env.example`:
+
+| Variable | Meaning |
+|---|---|
+| `S3_BUCKET_NAME` | The bucket. Until it is set, the app runs but image uploads fail. They never fall back to local disk. |
+| `S3_REGION_NAME` | The region, if the provider has one. |
+| `S3_ENDPOINT_URL` | Only for providers other than AWS, such as Cloudflare R2 or MinIO. |
+| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | Credentials, read directly by boto3. |
+
+Image URLs are signed and expire after one hour (the django-storages default), so the bucket can stay private.
+
+**Not done yet:** no bucket exists, and an upload to a real one has not been tested. That is part of Slice 12.
