@@ -2,6 +2,7 @@
 
 Where the brief is open to interpretation, this is what the system does. Change one by its number.
 A1 to A30 were approved on 13 December 2026. A31 to A37 were added in Slice 2 and approved on 13 December 2026.
+A38 to A44 were added in Slice 3 and approved on 14 December 2026.
 
 ## Pricing
 - **A1. Currency** is INR only.
@@ -14,6 +15,17 @@ A1 to A30 were approved on 13 December 2026. A31 to A37 were added in Slice 2 an
 - **A6. Category depth** is at most 2: a category and its subcategories.
 - **A7. Product removal** means deactivation. Nothing that an order can reference is ever hard-deleted.
 - **A8. Visibility:** a product is public only if it and its category (and the parent category) are active.
+- **A38. Moving categories:** a category that has subcategories cannot become a subcategory itself, because that would make a
+  third level (A6).
+- **A39. Deactivating a category** hides its products but does not change them. Reactivating it brings back exactly the products
+  that were active before. A product may be created in an inactive category; it stays hidden.
+- **A40. Slugs** are made from the name when none is sent (name + SKU for products). They do not change when the name changes, so
+  links keep working. An admin can set one by hand.
+- **A41. A duplicate SKU or slug is a 409.** SKUs are compared ignoring case but shown as typed, and may contain only letters,
+  digits, dots, hyphens and underscores.
+- **A42. A price of 0 is allowed** (the brief says non-negative), for example for free samples.
+- **A43. Product images** are JPEG, PNG or WebP, at most 5 MB. They can be uploaded but not yet edited or removed.
+- **A44. Filtering by an unknown category id** is a 400, not an empty list. Products are sorted newest first by default.
 
 ## Stock and checkout
 - **A9. Stock model:** reserved at checkout, held through payment, sold (on-hand drops) when the order is SHIPPED.

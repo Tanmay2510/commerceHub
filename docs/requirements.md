@@ -23,13 +23,13 @@ Tick a line only when a test or a manual check proves it.
 - [x] Meaningful validation and error responses [S1, S2]
 
 ## 2.2 Products and categories
-- [ ] Create, update and deactivate products [S3]
-- [ ] Manage categories and subcategories [S3]
-- [ ] Images, descriptions, SKU and price [S3]
-- [ ] Unique SKU [S3]
-- [ ] Non-negative price validation [S3]
-- [ ] Valid category relationships [S3]
-- [ ] Search, filters, sorting and pagination [S3]
+- [x] Create, update and deactivate products [S3]
+- [x] Manage categories and subcategories [S3]
+- [x] Images, descriptions, SKU and price [S3]
+- [x] Unique SKU [S3]
+- [x] Non-negative price validation [S3]
+- [x] Valid category relationships [S3]
+- [x] Search, filters, sorting and pagination [S3]
 - [ ] Order history survives product deactivation or removal [S3, S6a]
 
 ## 2.3 Inventory (critical)
@@ -118,7 +118,7 @@ Required order scenarios:
 
 ## 5. REST API
 - [x] Authentication endpoints [S2]
-- [ ] Products and categories endpoints [S3]
+- [x] Products and categories endpoints [S3]
 - [ ] Cart and checkout endpoints [S5, S6a]
 - [ ] Orders endpoints [S6a, S7]
 - [ ] Payments endpoints [S8]
@@ -147,7 +147,7 @@ Required order scenarios:
 
 ## 7. Automated tests
 - [x] Authentication, role permissions and customer data isolation [S2]
-- [ ] Product/SKU validation and catalogue filtering [S3]
+- [x] Product/SKU validation and catalogue filtering [S3]
 - [ ] Cart totals, coupon validity and server-side prices [S5]
 - [ ] Checkout, order creation and duplicate requests [S6a, S6b]
 - [ ] Reservation, release and concurrent purchase [S4, S6b]
