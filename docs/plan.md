@@ -123,6 +123,7 @@ These override the original prompts.
   also create inventory rows.
 - **S5:** use one cart per user (unique user) instead of a cart status.
 - **S6a:**
+  - Add the nullable `order` foreign key and its unique constraint to `CouponRedemption`. S5 could not, because `Order` did not exist.
   - The fingerprint covers the address ids only (D35). Fill in the default billing address before computing it.
   - Before reserving, collect every problem line and report them together. Use 409 `ITEMS_UNAVAILABLE` if any product is inactive,
     otherwise 409 `INSUFFICIENT_STOCK`; `details.items` lists each product with its reason. This check only improves the

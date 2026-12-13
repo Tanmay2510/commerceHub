@@ -4,6 +4,7 @@ Where the brief is open to interpretation, this is what the system does. Change 
 A1 to A30 were approved on 13 December 2026. A31 to A37 were added in Slice 2 and approved on 13 December 2026.
 A38 to A44 were added in Slice 3 and approved on 14 December 2026.
 A45 to A49 were added in Slice 4 and approved on 14 December 2026.
+A50 to A56 were added in Slice 5 and approved on 14 December 2026.
 
 ## Pricing
 - **A1. Currency** is INR only.
@@ -11,6 +12,15 @@ A45 to A49 were added in Slice 4 and approved on 14 December 2026.
 - **A3. Shipping** is a flat ₹50, free when (subtotal - discount) is ₹1,000 or more. Both are settings.
 - **A4. Rounding** is to 2 decimals with ROUND_HALF_UP, on the discount and tax amounts. Line totals are exact.
 - **A5. Discounts** never exceed the subtotal. One coupon per cart.
+- **A50. Adding a product that is already in the cart** raises its quantity. Every cart endpoint answers with the whole cart.
+- **A51. A cart item that can no longer be bought** (deactivated, or not enough stock) stays in the cart, is still counted in the
+  totals, and gets a warning. Checkout will refuse it (A11).
+- **A52. A coupon that stops working** stays on the cart with no discount and a warning. It works again if the problem goes away,
+  for example when the subtotal is high enough again.
+- **A53. Coupon dates:** valid from `valid_from` up to, but not including, `valid_to`.
+- **A54. The minimum order value** is compared with the subtotal before discount, tax and shipping.
+- **A55. Empty coupon limits** mean unlimited. `max_discount` is only allowed on percentage coupons.
+- **A56. Coupon limits in the cart are a preview.** Applying a coupon does not use it up; checkout does, with a safe UPDATE (D17).
 
 ## Catalogue
 - **A6. Category depth** is at most 2: a category and its subcategories.

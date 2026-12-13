@@ -53,14 +53,14 @@ Required inventory scenarios:
 - [ ] Admin adjusts stock while checkout is in progress [S6b]
 
 ## 2.4 Cart and coupons
-- [ ] Add, update and remove cart items [S5]
-- [ ] Return item details, subtotal, discounts and final total [S5]
-- [ ] Coupon validity dates [S5]
+- [x] Add, update and remove cart items [S5]
+- [x] Return item details, subtotal, discounts and final total [S5]
+- [x] Coupon validity dates [S5]
 - [ ] Coupon usage limits [S5, S6b]
-- [ ] Coupon minimum order value [S5]
-- [ ] Coupon discount rules [S5]
-- [ ] Prices, discounts, tax, shipping and totals recalculated on the server [S5]
-- [ ] Client-submitted prices and totals never trusted [S5]
+- [x] Coupon minimum order value [S5]
+- [x] Coupon discount rules [S5]
+- [x] Prices, discounts, tax, shipping and totals recalculated on the server [S5]
+- [x] Client-submitted prices and totals never trusted [S5]
 - [ ] Product status and stock revalidated at checkout [S6a]
 
 ## 2.5 Orders
@@ -148,7 +148,7 @@ Required order scenarios:
 ## 7. Automated tests
 - [x] Authentication, role permissions and customer data isolation [S2]
 - [x] Product/SKU validation and catalogue filtering [S3]
-- [ ] Cart totals, coupon validity and server-side prices [S5]
+- [x] Cart totals, coupon validity and server-side prices [S5]
 - [ ] Checkout, order creation and duplicate requests [S6a, S6b]
 - [ ] Reservation, release and concurrent purchase [S4, S6b]
 - [ ] Repeated payment/webhook callbacks and cancellation [S7, S8]
