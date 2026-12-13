@@ -53,15 +53,16 @@ class Coupon(models.Model):
 
 
 class CouponRedemption(models.Model):
-    """One use of a coupon. Written by checkout; here it is only counted for the per-user limit.
-
-    The `order` foreign key is added in Slice 6a, together with the Order model.
-    """
+    """One use of a coupon, written by checkout. Counted for the per-user limit."""
 
     coupon = models.ForeignKey(
         Coupon, on_delete=models.PROTECT, related_name="redemptions", db_index=False  # Covered by the index below.
     )
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="coupon_redemptions")
+    # One-to-one, so an order can use a coupon only once.
+    order = models.OneToOneField(
+        "orders.Order", on_delete=models.PROTECT, null=True, blank=True, related_name="coupon_redemption"
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

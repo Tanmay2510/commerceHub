@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     "apps.catalog",
     "apps.inventory",
     "apps.cart",
+    "apps.orders",
 ]
 
 MIDDLEWARE = [
@@ -72,6 +73,8 @@ DEFAULT_FROM_EMAIL = "CommerceHub <no-reply@commercehub.example>"
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "UTC"
 USE_TZ = True
+# Timestamps are stored in UTC. This is the calendar for dates people see, such as order numbers (A29).
+BUSINESS_TIME_ZONE = "Asia/Kolkata"
 
 # Pricing (A2, A3). Quoted, because Decimal(0.18) would copy the float's error.
 TAX_RATE = Decimal("0.18")
