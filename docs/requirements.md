@@ -154,7 +154,7 @@ Required order scenarios:
 - [ ] Repeated payment/webhook callbacks and cancellation [S7, S8]
 - [ ] Admin-only endpoints and invalid order transitions [S7, S11]
 - [ ] Instructions to run tests from a clean environment [S13]
-- [ ] Isolated test database; no production data [S1]
+- [x] Isolated test database; no production data [S1]
 
 ## 8. README
 - [ ] Overview, assumptions and technology choices [S13]
