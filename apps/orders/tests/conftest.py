@@ -1,3 +1,5 @@
+from uuid import uuid4
+
 import pytest
 from rest_framework.response import Response
 from rest_framework.test import APIClient
@@ -6,6 +8,8 @@ from apps.accounts.models import Address, User
 from apps.cart.models import Cart, CartItem, Coupon
 from apps.catalog.models import Category, Product
 from apps.inventory.tests.conftest import make_stocked_product
+from apps.orders.models import Order
+from apps.orders.services import checkout
 
 KEY = "checkout-key-1"
 
@@ -62,3 +66,15 @@ def post_checkout(client: APIClient, address: Address, key: str = KEY, **body) -
         format="json",
         headers={"Idempotency-Key": key},
     )
+
+
+def place_order(user: User, *lines: tuple[Product, int]) -> Order:
+    """A PENDING order with its stock reserved: place_order(customer, (lamp, 2))"""
+    fill_cart(user, *lines)
+    order, _ = checkout(user, f"key-{uuid4()}", make_address(user).pk)
+    return order
+
+
+def set_status(order: Order, status: str) -> None:
+    """Test setup only: skips the state machine, so nothing happens to the stock or the history."""
+    Order.objects.filter(pk=order.pk).update(status=status)

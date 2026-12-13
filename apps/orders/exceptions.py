@@ -23,3 +23,9 @@ class ItemsUnavailable(DomainError):
     code = "ITEMS_UNAVAILABLE"
     message = "Some items in the cart can no longer be bought."
     http_status = 409
+
+
+class InvalidTransition(DomainError):
+    code = "INVALID_TRANSITION"
+    message = "The order cannot be changed to this status."
+    http_status = 409
