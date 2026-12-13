@@ -43,10 +43,22 @@ class CategoryTreeSerializer(serializers.ModelSerializer):
 class ProductSerializer(serializers.ModelSerializer):
     category = SubcategorySerializer()
     images = ProductImageSerializer(many=True)
+    available = serializers.IntegerField()  # Calculated by the database, see ProductViewSet.
 
     class Meta:
         model = Product
-        fields = ["id", "name", "slug", "sku", "description", "price", "category", "images", "created_at"]
+        fields = [
+            "id",
+            "name",
+            "slug",
+            "sku",
+            "description",
+            "price",
+            "available",
+            "category",
+            "images",
+            "created_at",
+        ]
 
 
 # --- Admin ---

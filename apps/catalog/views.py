@@ -22,6 +22,7 @@ from apps.catalog.serializers import (
     ProductSerializer,
 )
 from apps.core.permissions import IsAdminOrAbove
+from apps.inventory.models import available_expression
 
 # --- Public ---
 
@@ -46,7 +47,13 @@ class ProductViewSet(ReadOnlyModelViewSet):
     permission_classes = [AllowAny]
     serializer_class = ProductSerializer
     # select_related is a JOIN; prefetch_related is one extra query for all images. Both avoid a query per product.
-    queryset = Product.objects.visible().select_related("category").prefetch_related("images")
+    # `available` is one more JOIN in the same query.
+    queryset = (
+        Product.objects.visible()
+        .select_related("category")
+        .prefetch_related("images")
+        .annotate(available=available_expression("inventory__"))
+    )
     filter_backends = [SearchFilter, DjangoFilterBackend, StableOrderingFilter]
     filterset_class = ProductFilter
     search_fields = ["name", "sku", "description"]

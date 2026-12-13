@@ -6,6 +6,7 @@ urlpatterns = [
     path("health/", include("apps.core.urls")),
     path("api/", include("apps.accounts.urls")),
     path("api/", include("apps.catalog.urls")),
+    path("api/", include("apps.inventory.urls")),
 ]
 
 if settings.DEBUG:
