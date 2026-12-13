@@ -1,17 +1,29 @@
 from django.db.models import QuerySet
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import status
+from rest_framework.decorators import action
+from rest_framework.filters import SearchFilter
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.serializers import BaseSerializer
 from rest_framework.views import APIView
 from rest_framework.viewsets import ReadOnlyModelViewSet
 
+from apps.catalog.filters import StableOrderingFilter
 from apps.core.idempotency import get_idempotency_key
-from apps.core.permissions import IsCustomer, IsOwner
-from apps.orders import services
-from apps.orders.models import Order
-from apps.orders.serializers import CheckoutSerializer, OrderDetailSerializer, OrderSummarySerializer
+from apps.core.permissions import IsAdminOrAbove, IsCustomer, IsOwner
+from apps.orders import services, state_machine
+from apps.orders.filters import AdminOrderFilter
+from apps.orders.models import Order, OrderStatus
+from apps.orders.serializers import (
+    AdminOrderDetailSerializer,
+    AdminOrderSummarySerializer,
+    AdminTransitionSerializer,
+    CancelOrderSerializer,
+    CheckoutSerializer,
+    OrderDetailSerializer,
+    OrderSummarySerializer,
+)
 
 
 class CheckoutView(APIView):
@@ -44,3 +56,44 @@ class OrderViewSet(ReadOnlyModelViewSet):
 
     def get_serializer_class(self) -> type[BaseSerializer]:
         return OrderDetailSerializer if self.action == "retrieve" else OrderSummarySerializer
+
+    @action(detail=True, methods=["post"])
+    def cancel(self, request: Request, pk: str) -> Response:
+        """{"reason": "Ordered by mistake"}"""
+        order = self.get_object()  # Only finds the customer's own orders, so another one is a 404 (D27).
+        serializer = CancelOrderSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        order = state_machine.transition(order, OrderStatus.CANCELLED, request.user, **serializer.validated_data)
+        return Response(OrderDetailSerializer(order).data)
+
+
+# --- Admin ---
+
+
+class AdminOrderViewSet(ReadOnlyModelViewSet):
+    """?search=asha@example.com&status=PENDING&date_from=2026-12-01&date_to=2026-12-31&ordering=-grand_total&page=2"""
+
+    permission_classes = [IsAdminOrAbove]
+    filter_backends = [SearchFilter, DjangoFilterBackend, StableOrderingFilter]
+    filterset_class = AdminOrderFilter
+    search_fields = ["order_number", "user__email"]
+    ordering_fields = ["created_at", "grand_total"]
+    ordering = ["-created_at"]
+
+    def get_queryset(self) -> QuerySet[Order]:
+        orders = Order.objects.select_related("user")
+        if self.action == "retrieve":
+            orders = orders.prefetch_related("items", "history__actor")
+        return orders
+
+    def get_serializer_class(self) -> type[BaseSerializer]:
+        return AdminOrderDetailSerializer if self.action == "retrieve" else AdminOrderSummarySerializer
+
+    @action(detail=True, methods=["post"])
+    def transition(self, request: Request, pk: str) -> Response:
+        """{"to_status": "SHIPPED", "reason": "Handed to the courier"}"""
+        order = self.get_object()
+        serializer = AdminTransitionSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        order = state_machine.transition(order, actor=request.user, **serializer.validated_data)
+        return Response(AdminOrderDetailSerializer(order).data)

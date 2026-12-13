@@ -39,7 +39,7 @@ Tick a line only when a test or a manual check proves it.
 - [x] Low-stock thresholds [S4]
 - [x] Inventory movement history [S4]
 - [x] Reserve stock during checkout [S6a]
-- [ ] Release on eligible cancellation [S7]
+- [x] Release on eligible cancellation [S7]
 - [ ] Release on payment failure [S8]
 - [ ] Release on reservation expiry [S8]
 - [x] Prevent overselling of the last unit [S4, S6b]
@@ -49,7 +49,7 @@ Required inventory scenarios:
 - [x] Two simultaneous purchases for the final item [S6b]
 - [x] Cart quantity exceeds current stock [S6b]
 - [ ] Payment fails after reservation [S8]
-- [ ] Order cancellation releases stock exactly once [S7]
+- [x] Order cancellation releases stock exactly once [S7]
 - [x] Admin adjusts stock while checkout is in progress [S6b]
 
 ## 2.4 Cart and coupons
@@ -67,15 +67,15 @@ Required inventory scenarios:
 - [x] Order created from the cart with a unique order number [S6a]
 - [x] Immutable item price and name snapshots [S6a]
 - [x] Billing and shipping address snapshots [S6a]
-- [ ] Statuses: Pending, Confirmed, Processing, Shipped, Delivered, Cancelled, Payment Failed, Refunded [S6a, S7]
-- [ ] Status history with who, when and why [S6a, S7]
-- [ ] Valid status transitions enforced [S7]
+- [x] Statuses: Pending, Confirmed, Processing, Shipped, Delivered, Cancelled, Payment Failed, Refunded [S6a, S7]
+- [x] Status history with who, when and why [S6a, S7]
+- [x] Valid status transitions enforced [S7]
 
 Required order scenarios:
 - [x] Product price changes after purchase [S6b]
 - [x] Duplicate checkout request [S6a, S6b]
 - [x] One cart item becomes unavailable [S6b]
-- [ ] Cancellation attempted after dispatch [S7]
+- [x] Cancellation attempted after dispatch [S7]
 - [x] Server error part-way through order creation [S6b]
 
 ## 3.1 Payments
@@ -120,7 +120,7 @@ Required order scenarios:
 - [x] Authentication endpoints [S2]
 - [x] Products and categories endpoints [S3]
 - [x] Cart and checkout endpoints [S5, S6a]
-- [ ] Orders endpoints [S6a, S7]
+- [x] Orders endpoints [S6a, S7]
 - [ ] Payments endpoints [S8]
 - [x] Admin inventory endpoints [S4]
 - [ ] Dashboard and report endpoints [S9]

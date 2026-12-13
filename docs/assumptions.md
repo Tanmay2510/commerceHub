@@ -6,6 +6,7 @@ A38 to A44 were added in Slice 3 and approved on 14 December 2026.
 A45 to A49 were added in Slice 4 and approved on 14 December 2026.
 A50 to A56 were added in Slice 5 and approved on 14 December 2026.
 A57 to A60 were added in Slice 6a and approved on 14 December 2026.
+A61 to A64 were added in Slice 7 and approved on 14 December 2026.
 
 ## Pricing
 - **A1. Currency** is INR only.
@@ -62,6 +63,12 @@ A57 to A60 were added in Slice 6a and approved on 14 December 2026.
 - **A15. Customers** can cancel only PENDING or CONFIRMED orders.
 - **A16. Admins** can also cancel PROCESSING orders. Nobody can cancel after dispatch.
 - **A17. CONFIRMED means paid.** Admins cannot set CONFIRMED or PAYMENT_FAILED by hand.
+- **A61. A second cancel is a 409** `INVALID_TRANSITION`, not a repeated 200. Nothing happens twice, and `details.from_status` tells
+  the client that the order is already cancelled.
+- **A62. Every cancellation and admin status change needs a reason** (at most 255 characters). The customer can read it (A60).
+- **A63. Only an admin can move an order** to PROCESSING, SHIPPED, DELIVERED or REFUNDED, or cancel it while PROCESSING. The state
+  machine checks this itself, so not even the system (a webhook, the expiry command) can do it.
+- **A64. The date filter on admin orders** uses days in India, like the reports (A29). Both end dates are included.
 - **A18. A cancelled order does not give the coupon use back.** This stops a limited coupon being recycled.
 
 ## Payments and refunds

@@ -90,7 +90,7 @@ with transaction.atomic():
 | | Conditional UPDATE | `select_for_update()` |
 |---|---|---|
 | Use when | The rule is a simple condition on one row | Several steps depend on what was read |
-| Here | reserve, release, sell, adjust | moving a category; later: cancel, order status, payments |
+| Here | reserve, release, sell, adjust | moving a category, changing an order's status; later: payments |
 | Queries | 1 | at least 2 |
 | Easy to get wrong | Forgetting to check the number of rows | Using data that was read before the lock |
 
@@ -123,7 +123,15 @@ and a partial unique constraint allows each combination of item, type and refere
 change made just before it is rolled back with it.
 
 This does not check that `order:12` reserved as many units as it now releases, or that it is not both released and sold. The order's
-status decides that, under a lock on the order row (Slice 7).
+status decides that, under a lock on the order row: `transition()` in `apps/orders/state_machine.py`.
+
+Two cancels of the same order at the same moment:
+
+1. A locks the order row, reads PENDING, sets CANCELLED, releases the stock and commits.
+2. B was waiting for the lock. It now reads CANCELLED. No move out of CANCELLED is allowed, so B gets a 409 and touches nothing.
+
+So there are two guards. The status, read under the lock, gives the clear answer. The unique constraint still holds if the first one
+has a bug. Only the status guard stops an order from being both cancelled and shipped, because a RELEASE and a SALE are different rows.
 
 ## The last line of defence: constraints
 
@@ -165,6 +173,13 @@ without ever reaching the dangerous moment. So where the order of events matters
 | `test_duplicate_checkout_concurrently` | Five threads released together | The cart lock: one order, four replays |
 | `test_admin_adjust_during_checkout` | Four threads released together, wanting more than exists | Whatever the order, the counters stay valid and match the ledger |
 
+Order status changes are tested the same way, in `apps/orders/tests/test_cancellation.py`:
+
+| Test | What is forced | What it proves |
+|---|---|---|
+| `test_two_concurrent_cancels_release_stock_once` | A `Barrier` after both requests have read PENDING | One release, and the loser gets `INVALID_TRANSITION` |
+| `test_cancel_and_ship_at_the_same_moment` | The same, with one admin cancelling and one shipping | The units are released or sold, never both |
+
 Any exception that is not a clean refusal, such as a deadlock or a broken constraint, fails the test.
 
 ### Checking the tests themselves
@@ -178,7 +193,8 @@ A concurrency test that cannot fail proves nothing, so I removed each safeguard 
 | The limit condition on the coupon | `test_coupon_usage_limit_under_concurrency` fails |
 | `@transaction.atomic` on checkout | All three `test_server_error_midway_rolls_back` cases fail |
 | The cart lock | `test_duplicate_checkout_concurrently` fails, 5 runs out of 5. The unique constraint still prevented a second order |
+| `select_for_update()` in `transition` | Both tests in `test_cancellation.py` above fail, 3 runs out of 3. The loser got as far as the stock change and was stopped there |
 
-The last one was instructive. Removing only `select_for_update()` changed nothing, because `lock_cart` also updates `updated_at`, and every
+The cart lock was instructive. Removing only `select_for_update()` changed nothing, because `lock_cart` also updates `updated_at`, and every
 UPDATE locks its row too. `select_for_update()` still matters: it takes the lock **before** reading, so the coupon on the cart cannot be
 out of date.
