@@ -88,9 +88,8 @@ def test_endpoints_require_login_by_default() -> None:
 
     response = call_view(lambda: None, permission=default_permission)
 
-    # 403 for now. It becomes 401 when Slice 2 adds JWT, because DRF only answers 401 if there is a way to log in.
-    assert response.status_code in (401, 403)
-    assert response.data["error"]["code"] in ("NOT_AUTHENTICATED", "PERMISSION_DENIED")
+    assert response.status_code == 401
+    assert response.data["error"]["code"] == "NOT_AUTHENTICATED"
 
 
 def test_unexpected_exception_is_not_turned_into_an_api_error() -> None:

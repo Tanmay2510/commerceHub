@@ -2,6 +2,7 @@ from django.urls import include, path
 
 urlpatterns = [
     path("health/", include("apps.core.urls")),
+    path("api/", include("apps.accounts.urls")),
 ]
 
 # Used for errors that happen outside a DRF view, such as an unknown URL.
