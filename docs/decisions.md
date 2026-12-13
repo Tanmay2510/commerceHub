@@ -72,7 +72,8 @@ Entries marked (decide later) are settled in that slice and must be filled with 
 ### D11. Reserve with one conditional UPDATE, not read-then-write
 - `UPDATE ... SET reserved = reserved + :qty WHERE id = :id AND on_hand >= reserved + :qty`, then check rows updated.
 - Why: it is one atomic statement. Under READ COMMITTED a second writer waits for the row lock, then re-evaluates the WHERE
-  against the new value, so only one buyer gets the last unit. No lock is held while Python code runs.
+  against the new value, so only one buyer gets the last unit. There is no gap between the check and the change. The row lock
+  itself lasts until the transaction ends, so transactions that reserve stock are kept short.
 - Rejected: `SERIALIZABLE` everywhere (retries needed on serialisation failures); an optimistic version column (retry loop for a
   hot row); Redis lock (second source of truth).
 - Where I still use `select_for_update()`: read-modify-write cases such as cancel, state transitions, payment and webhook

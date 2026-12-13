@@ -3,6 +3,7 @@
 Where the brief is open to interpretation, this is what the system does. Change one by its number.
 A1 to A30 were approved on 13 December 2026. A31 to A37 were added in Slice 2 and approved on 13 December 2026.
 A38 to A44 were added in Slice 3 and approved on 14 December 2026.
+A45 to A49 were added in Slice 4 and approved on 14 December 2026.
 
 ## Pricing
 - **A1. Currency** is INR only.
@@ -34,6 +35,11 @@ A38 to A44 were added in Slice 3 and approved on 14 December 2026.
 - **A12. Guests** can browse but must log in to use a cart.
 - **A13. Billing address** defaults to the shipping address.
 - **A14. Low stock** means available <= the product's threshold.
+- **A45. New products start with zero stock.** An admin adds the first units with an adjustment, so the ledger explains every unit.
+- **A46. The low-stock threshold** is 5 unless changed per product. There is no API endpoint for it yet; Django admin will edit it (S9).
+- **A47. The low-stock list includes deactivated products,** because they may still have stock in the warehouse.
+- **A48. The public sees the exact number available,** but not on-hand or reserved stock.
+- **A49. One adjustment** needs a reason and can change at most 1,000,000 units, which catches typing mistakes.
 
 ## Orders
 - **A15. Customers** can cancel only PENDING or CONFIRMED orders.
