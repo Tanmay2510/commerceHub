@@ -5,6 +5,7 @@ Required variables use os.environ["NAME"], so a missing one stops the app at sta
 
 import os
 from datetime import timedelta
+from decimal import Decimal
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -27,6 +28,7 @@ INSTALLED_APPS = [
     "apps.accounts",
     "apps.catalog",
     "apps.inventory",
+    "apps.cart",
 ]
 
 MIDDLEWARE = [
@@ -70,6 +72,11 @@ DEFAULT_FROM_EMAIL = "CommerceHub <no-reply@commercehub.example>"
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "UTC"
 USE_TZ = True
+
+# Pricing (A2, A3). Quoted, because Decimal(0.18) would copy the float's error.
+TAX_RATE = Decimal("0.18")
+SHIPPING_FEE = Decimal("50.00")
+FREE_SHIPPING_FROM = Decimal("1000.00")
 
 REST_FRAMEWORK = {
     # Reads "Authorization: Bearer <access token>", then loads the user from the database on every request.
