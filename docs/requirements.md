@@ -30,7 +30,7 @@ Tick a line only when a test or a manual check proves it.
 - [x] Non-negative price validation [S3]
 - [x] Valid category relationships [S3]
 - [x] Search, filters, sorting and pagination [S3]
-- [ ] Order history survives product deactivation or removal [S3, S6a]
+- [x] Order history survives product deactivation or removal [S3, S6a]
 
 ## 2.3 Inventory (critical)
 - [x] Track on-hand, reserved and available stock [S4]
@@ -42,21 +42,21 @@ Tick a line only when a test or a manual check proves it.
 - [ ] Release on eligible cancellation [S7]
 - [ ] Release on payment failure [S8]
 - [ ] Release on reservation expiry [S8]
-- [ ] Prevent overselling of the last unit [S4, S6b]
-- [ ] Concurrency strategy explained and implemented [S4, S6b]
+- [x] Prevent overselling of the last unit [S4, S6b]
+- [x] Concurrency strategy explained and implemented [S4, S6b]
 
 Required inventory scenarios:
-- [ ] Two simultaneous purchases for the final item [S6b]
-- [ ] Cart quantity exceeds current stock [S6b]
+- [x] Two simultaneous purchases for the final item [S6b]
+- [x] Cart quantity exceeds current stock [S6b]
 - [ ] Payment fails after reservation [S8]
 - [ ] Order cancellation releases stock exactly once [S7]
-- [ ] Admin adjusts stock while checkout is in progress [S6b]
+- [x] Admin adjusts stock while checkout is in progress [S6b]
 
 ## 2.4 Cart and coupons
 - [x] Add, update and remove cart items [S5]
 - [x] Return item details, subtotal, discounts and final total [S5]
 - [x] Coupon validity dates [S5]
-- [ ] Coupon usage limits [S5, S6b]
+- [x] Coupon usage limits [S5, S6b]
 - [x] Coupon minimum order value [S5]
 - [x] Coupon discount rules [S5]
 - [x] Prices, discounts, tax, shipping and totals recalculated on the server [S5]
@@ -72,11 +72,11 @@ Required inventory scenarios:
 - [ ] Valid status transitions enforced [S7]
 
 Required order scenarios:
-- [ ] Product price changes after purchase [S6b]
-- [ ] Duplicate checkout request [S6a, S6b]
-- [ ] One cart item becomes unavailable [S6b]
+- [x] Product price changes after purchase [S6b]
+- [x] Duplicate checkout request [S6a, S6b]
+- [x] One cart item becomes unavailable [S6b]
 - [ ] Cancellation attempted after dispatch [S7]
-- [ ] Server error part-way through order creation [S6b]
+- [x] Server error part-way through order creation [S6b]
 
 ## 3.1 Payments
 - [ ] Simulated gateway: initiation [S8]
@@ -149,8 +149,8 @@ Required order scenarios:
 - [x] Authentication, role permissions and customer data isolation [S2]
 - [x] Product/SKU validation and catalogue filtering [S3]
 - [x] Cart totals, coupon validity and server-side prices [S5]
-- [ ] Checkout, order creation and duplicate requests [S6a, S6b]
-- [ ] Reservation, release and concurrent purchase [S4, S6b]
+- [x] Checkout, order creation and duplicate requests [S6a, S6b]
+- [x] Reservation, release and concurrent purchase [S4, S6b]
 - [ ] Repeated payment/webhook callbacks and cancellation [S7, S8]
 - [ ] Admin-only endpoints and invalid order transitions [S7, S11]
 - [ ] Instructions to run tests from a clean environment [S13]

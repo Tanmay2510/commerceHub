@@ -148,3 +148,37 @@ In `apps/inventory/tests/test_concurrency.py`, real threads use separate databas
 
 They use `@pytest.mark.django_db(transaction=True)`, because a normal test wraps everything in one transaction that other connections
 cannot see. They need PostgreSQL; SQLite has no row locks (D4).
+
+## How the tests prove it
+
+The checkout scenarios from the brief are in `apps/orders/tests/test_checkout_scenarios.py`.
+
+Starting threads at the same moment is not enough. One thread can simply finish before the other begins, and then the test passes
+without ever reaching the dangerous moment. So where the order of events matters, the test **forces** it:
+
+| Test | What is forced | What it proves |
+|---|---|---|
+| `test_two_simultaneous_purchases_for_last_unit` | A `Barrier` after the friendly stock check: both buyers have been told "1 available" before either reserves | Only the conditional UPDATE stops the second buyer |
+| `test_coupon_usage_limit_under_concurrency` | A `Barrier` after the coupon check: both customers have been told the coupon is fine | The same for the last coupon use |
+| `test_admin_removes_stock_between_the_check_and_the_reservation` | An admin's change is committed exactly between the two steps | An old check is never trusted |
+| `test_admin_removes_stock_after_the_reservation_but_before_commit` | The admin starts while the reservation is not committed yet | The admin waits for the row lock, then is refused |
+| `test_duplicate_checkout_concurrently` | Five threads released together | The cart lock: one order, four replays |
+| `test_admin_adjust_during_checkout` | Four threads released together, wanting more than exists | Whatever the order, the counters stay valid and match the ledger |
+
+Any exception that is not a clean refusal, such as a deadlock or a broken constraint, fails the test.
+
+### Checking the tests themselves
+
+A concurrency test that cannot fail proves nothing, so I removed each safeguard in a copy of the code and ran the tests:
+
+| Removed | Result |
+|---|---|
+| The stock condition in `reserve` (read first, then write) | `test_two_simultaneous_purchases_for_last_unit` fails |
+| The stock condition in `adjust_stock` | `test_admin_removes_stock_after_the_reservation_but_before_commit` fails |
+| The limit condition on the coupon | `test_coupon_usage_limit_under_concurrency` fails |
+| `@transaction.atomic` on checkout | All three `test_server_error_midway_rolls_back` cases fail |
+| The cart lock | `test_duplicate_checkout_concurrently` fails, 5 runs out of 5. The unique constraint still prevented a second order |
+
+The last one was instructive. Removing only `select_for_update()` changed nothing, because `lock_cart` also updates `updated_at`, and every
+UPDATE locks its row too. `select_for_update()` still matters: it takes the lock **before** reading, so the coupon on the cart cannot be
+out of date.
