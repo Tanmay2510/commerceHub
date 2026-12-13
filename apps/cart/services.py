@@ -1,4 +1,4 @@
-"""Cart and coupon rules. The amounts come from pricing.py. Coupons are only checked here; checkout redeems them."""
+"""Cart and coupon rules. The amounts come from pricing.py. Checkout (apps/orders/services.py) uses both."""
 
 from dataclasses import replace
 from decimal import Decimal
@@ -6,7 +6,7 @@ from typing import Any
 
 from django.conf import settings
 from django.db import IntegrityError, transaction
-from django.db.models import Exists, OuterRef
+from django.db.models import Exists, F, OuterRef, Q
 from django.utils import timezone
 
 from apps.accounts.models import User
@@ -91,7 +91,7 @@ def pricing_settings() -> PricingSettings:
 @transaction.atomic
 def add_item(user: User, product_id: int, quantity: int) -> None:
     """Adding a product that is already in the cart raises its quantity."""
-    cart = _lock_cart(user)
+    cart = lock_cart(user)
     item = cart.items.filter(product_id=product_id).first()
     new_quantity = quantity + (item.quantity if item else 0)
     _check_can_buy(product_id, new_quantity)
@@ -103,26 +103,26 @@ def add_item(user: User, product_id: int, quantity: int) -> None:
 
 @transaction.atomic
 def change_quantity(user: User, item_id: int, quantity: int) -> None:
-    item = _get_item(_lock_cart(user), item_id)
+    item = _get_item(lock_cart(user), item_id)
     _check_can_buy(item.product_id, quantity)
     _set_quantity(item, quantity)
 
 
 @transaction.atomic
 def remove_item(user: User, item_id: int) -> None:
-    _get_item(_lock_cart(user), item_id).delete()
+    _get_item(lock_cart(user), item_id).delete()
 
 
 @transaction.atomic
 def clear_cart(user: User) -> None:
-    cart = _lock_cart(user)
+    cart = lock_cart(user)
     cart.items.all().delete()
     _set_coupon(cart, None)
 
 
 @transaction.atomic
 def apply_coupon(user: User, code: str) -> None:
-    cart = _lock_cart(user)
+    cart = lock_cart(user)
     coupon = Coupon.objects.filter(code__iexact=code).first()
     if coupon is None:
         raise CouponNotFound
@@ -132,13 +132,13 @@ def apply_coupon(user: User, code: str) -> None:
 
 @transaction.atomic
 def remove_coupon(user: User) -> None:
-    _set_coupon(_lock_cart(user), None)
+    _set_coupon(lock_cart(user), None)
 
 
-def _lock_cart(user: User) -> Cart:
+def lock_cart(user: User) -> Cart:
     """Two changes to the same cart take turns, so "add 1" twice at the same moment gives 2.
 
-    Checkout will take the same lock (D15).
+    Checkout takes the same lock (D15).
     """
     Cart.objects.get_or_create(user=user)
     cart = Cart.objects.select_for_update().get(user=user)
@@ -200,6 +200,15 @@ def check_coupon(coupon: Coupon, user: User, subtotal: Decimal) -> None:
             raise CouponUserLimitReached
     if subtotal < coupon.min_order_value:
         raise CouponMinimumNotMet(details={"min_order_value": str(coupon.min_order_value), "subtotal": str(subtotal)})
+
+
+def count_coupon_use(coupon: Coupon) -> None:
+    """One conditional UPDATE, like reserving stock, so two checkouts cannot both take the last use (D17)."""
+    updated = Coupon.objects.filter(
+        Q(usage_limit=None) | Q(times_used__lt=F("usage_limit")), pk=coupon.pk
+    ).update(times_used=F("times_used") + 1)
+    if updated == 0:
+        raise CouponUsageLimitReached
 
 
 def create_coupon(data: dict[str, Any]) -> Coupon:
