@@ -5,6 +5,7 @@ A1 to A30 were approved on 13 December 2026. A31 to A37 were added in Slice 2 an
 A38 to A44 were added in Slice 3 and approved on 14 December 2026.
 A45 to A49 were added in Slice 4 and approved on 14 December 2026.
 A50 to A56 were added in Slice 5 and approved on 14 December 2026.
+A57 to A60 were added in Slice 6a and approved on 14 December 2026.
 
 ## Pricing
 - **A1. Currency** is INR only.
@@ -52,6 +53,12 @@ A50 to A56 were added in Slice 5 and approved on 14 December 2026.
 - **A49. One adjustment** needs a reason and can change at most 1,000,000 units, which catches typing mistakes.
 
 ## Orders
+- **A57. A coupon that no longer works stops checkout** with the reason, instead of silently charging the full price. The customer
+  removes it or fixes the cart.
+- **A58. The date in an order number** is the date in India (Asia/Kolkata), like the report dates (A29).
+- **A59. Replaying a checkout** returns the order as it is now, not as it was first answered. Keys belong to one user and never
+  expire.
+- **A60. Customers see why and when a status changed,** but not which admin did it.
 - **A15. Customers** can cancel only PENDING or CONFIRMED orders.
 - **A16. Admins** can also cancel PROCESSING orders. Nobody can cancel after dispatch.
 - **A17. CONFIRMED means paid.** Admins cannot set CONFIRMED or PAYMENT_FAILED by hand.
