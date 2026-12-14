@@ -141,7 +141,7 @@ Entries marked (decide later) are settled in that slice and must be filled with 
 - Finds old PENDING orders with no successful payment, locks each with `skip_locked`, cancels through the state machine.
 - Safe to run twice or at the same time as another run.
 - Trade-off: needs something to call it (platform cron or scheduler). With a queue and workers I would use delayed jobs.
-  I must check the chosen platform's real scheduling options and state them in `docs/deployment.md`.
+  In Compose a small `scheduler` service calls it every 5 minutes, on the live demo GitHub Actions every 30 minutes (D41).
 
 ## F. Reporting and performance
 
@@ -172,11 +172,13 @@ Entries marked (decide later) are settled in that slice and must be filled with 
 
 ### D29. Migrations run as a controlled release step, not at web start
 - Why: with several web workers or replicas, every start would race to migrate. The brief requires this explicitly.
-- Platform detail (decide in Slice 12): how the chosen host runs a one-off release command. Verify in its current docs.
+- In Compose: the one-off service `migrate`, which `web` waits for. Live: a step in the GitHub Actions workflow `Release`, because
+  Vercel has no release command (D41).
 
 ### D30. Nginx in front of gunicorn in Compose. On a managed platform the platform's edge does that job
 - Why: the brief asks for a reverse proxy "where appropriate". State exactly what Nginx does (static files, proxying, headers)
   and what the platform does instead (TLS, routing).
+- On the live demo Nginx still serves React, and Vercel does the rest (D41, table in `docs/deployment.md`).
 
 ### D31. Uploaded images go to S3-compatible storage in production; local disk only in development
 - Why: container filesystems on most platforms are ephemeral, and uploads would vanish on redeploy.
@@ -258,6 +260,16 @@ Entries marked (decide later) are settled in that slice and must be filled with 
 - Trade-off: three more indexes to update on every product edit, and the host must allow the extension. Searches of one or two letters
   still read the whole table.
 - Say it: "The index stores every three-letter piece of the text, so the database can look up the middle of a word."
+
+### D41. The live demo runs on Vercel, with Neon for PostgreSQL and images, and GitHub Actions for releases and the expiry job
+- Why: it costs nothing and runs the same two Docker images as Docker Compose, on one address. Vercel's free plan has no database, no
+  migration step and only daily jobs, so the other two fill those gaps. The tests and the migration must succeed before anything goes live.
+- Rejected: Render's free plan (a minute to wake up, a database that expires after 30 days, no private traffic between free services, and it
+  would need Neon and GitHub Actions too); Railway Hobby (simpler, everything in one place, but $5 a month); Django serving React (the
+  live setup would differ from Compose).
+- Trade-off: three accounts, containers on Vercel are a beta feature, the first visit after a quiet time is slow, uploads stop at 4.5 MB, and
+  an unpaid order can hold its stock up to about an hour instead of 35 minutes.
+- Say it: "The images are ordinary Docker, so the host is replaceable. Only vercel.json and two workflows know about it."
 
 ---
 

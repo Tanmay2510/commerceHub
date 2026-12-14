@@ -26,6 +26,7 @@ I am a MERN developer, new to Python, Django and PostgreSQL. In a 45–60 minute
 8. `docs/plan.md` has a section "Changes to the slice prompts". Where it differs from a slice prompt, `docs/plan.md` wins.
 
 ## Commands (Docker is canonical)
+These need `COMPOSE_FILE=docker-compose.dev.yml` in `.env`. Without it, `docker compose` uses the production setup (`docker-compose.yml`).
 - Start: `docker compose up --build`
 - Tests: `docker compose run --rm web pytest -q`
 - Make migrations: `docker compose run --rm web python manage.py makemigrations`

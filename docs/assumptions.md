@@ -12,6 +12,7 @@ A71 to A77 were added in Slice 9 and approved on 14 December 2026.
 A78 to A82 were added in Slice 9b and approved on 14 December 2026.
 A83 was added in Slice 10 and approved on 14 December 2026.
 A84 to A86 were added in Slice 11 and approved on 14 December 2026.
+A87 and A88 were added in Slice 12 and approved on 14 December 2026.
 
 ## Pricing
 - **A1. Currency** is INR only.
@@ -154,3 +155,8 @@ A84 to A86 were added in Slice 11 and approved on 14 December 2026.
   together. Each server process counts for itself (`docs/security.md`).
 - **A85. The API documentation is public,** also in production, so evaluators can read it without an account.
 - **A86. HSTS starts at one hour** and does not include subdomains. It is raised to a year by a variable once HTTPS has proved to work.
+
+## Deployment
+- **A87. Demo data needs a demo.** `seed_demo_data` runs only with `DEBUG` on or the payment simulator on, and refuses a weak password or the one
+  from `.env.example`. It creates 60 products, one customer and one admin. The super admin has its own command.
+- **A88. Releases are started by hand,** not by every push, so a half-finished commit never goes live by accident.

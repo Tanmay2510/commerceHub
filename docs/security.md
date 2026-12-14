@@ -31,10 +31,10 @@ Above the limit the answer is 429 `THROTTLED` with a `Retry-After` header. The r
 - 1: the last address in the header is used, the one that our own proxy added. Anything before it is not trusted.
 
 **Limits of this solution:**
-- The counts are in each process's own memory. With 3 Gunicorn workers a visitor gets up to three times the limit, and a restart resets
-  it. With Redis as Django's cache the count would be shared. Not added here (see "Deliberately not done" in `decisions.md`).
+- The counts are in each process's own memory. With 2 Gunicorn workers a visitor gets up to twice the limit, and a restart resets it. On
+  Vercel every running container counts for itself too. With Redis as Django's cache the count would be shared. Not added here (see "Deliberately not done" in `decisions.md`).
 - It counts addresses, not accounts. Somebody with many addresses can still try one account slowly.
-- The login page of Django admin is not limited, because it is not a DRF view. Nginx could limit it (Slice 12).
+- The login page of Django admin is not limited, because it is not a DRF view.
 
 ## What responses never contain
 

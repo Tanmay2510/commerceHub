@@ -130,19 +130,19 @@ Required order scenarios:
 - [x] No traces, secrets or payment credentials in responses [S1, S11]
 
 ## 6. Docker and deployment
-- [ ] Django container [S1, S12]
-- [ ] PostgreSQL database [S1, S12]
-- [ ] Nginx or equivalent reverse proxy [S12]
-- [ ] Production Dockerfile and docker-compose.yml [S12]
-- [ ] Configuration through environment variables; safe `.env.example` only [S1, S12]
+- [x] Django container [S1, S12]
+- [x] PostgreSQL database [S1, S12]
+- [x] Nginx or equivalent reverse proxy [S12]
+- [x] Production Dockerfile and docker-compose.yml [S12]
+- [x] Configuration through environment variables; safe `.env.example` only [S1, S12]
 - [ ] Persistent database storage and backups [S12]
-- [ ] Static files handled [S12]
-- [ ] Media files not on an ephemeral filesystem [S3, S12]
-- [ ] Migrations as a controlled release step [S12]
-- [ ] Production WSGI/ASGI server [S12]
+- [x] Static files handled [S12]
+- [x] Media files not on an ephemeral filesystem [S3, S12]
+- [x] Migrations as a controlled release step [S12]
+- [x] Production WSGI/ASGI server [S12]
 - [ ] HTTPS and secure settings [S11, S12]
-- [ ] Health checks for application and database [S1, S12]
-- [ ] Any paid plan or trial disclosed [S12]
+- [x] Health checks for application and database [S1, S12]
+- [x] Any paid plan or trial disclosed [S12]
 - [ ] Publicly accessible during the review window [S12]
 
 ## 7. Automated tests
@@ -184,6 +184,6 @@ Required order scenarios:
 - [ ] Database hosting and persistence note
 - [ ] Evaluator credentials shared privately
 - [ ] README, architecture diagram and ER diagram
-- [ ] Dockerfile, docker-compose.yml and .env.example
+- [x] Dockerfile, docker-compose.yml and .env.example
 - [ ] Test suite and instructions
 - [ ] Video link
