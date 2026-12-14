@@ -2,6 +2,7 @@
 
 import pytest
 from django.core.management import call_command
+from django.db import connection
 from rest_framework.test import APIClient
 
 from apps.catalog.models import Category, Product, ProductImage
@@ -50,3 +51,14 @@ def test_list_has_only_the_first_image_and_detail_has_all(api: APIClient, phones
         "PH-3": [],
     }
     assert [image["position"] for image in opened] == [0, 0, 1, 2]
+
+
+def test_search_can_use_the_trigram_indexes() -> None:
+    """The index is on UPPER(name), and only helps while Django's own SQL for a search says UPPER(name) too."""
+    with connection.cursor() as cursor:
+        # The test table is tiny, so PostgreSQL would read it whole. This makes it use an index if one fits.
+        cursor.execute("SET LOCAL enable_seqscan = off")
+
+    for field in ("name", "sku", "description"):
+        plan = Product.objects.filter(**{f"{field}__icontains": "lamp"}).explain()
+        assert f"product_{field}_search" in plan

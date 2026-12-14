@@ -2,10 +2,11 @@ from decimal import Decimal
 from pathlib import Path
 from uuid import uuid4
 
+from django.contrib.postgres.indexes import GinIndex, OpClass
 from django.core.validators import FileExtensionValidator, MinValueValidator, RegexValidator
 from django.db import models
 from django.db.models import F, Q
-from django.db.models.functions import Lower
+from django.db.models.functions import Lower, Upper
 
 
 class Category(models.Model):
@@ -63,6 +64,11 @@ class Product(models.Model):
             models.Index(fields=["created_at", "id"], name="product_created"),
             models.Index(fields=["price", "id"], name="product_price"),
             models.Index(fields=["name", "id"], name="product_name"),
+            # One per column that ?search= looks at (D40). Django writes the search as UPPER(name) LIKE UPPER('%lamp%'),
+            # so the index has to be on the upper-case text too.
+            GinIndex(OpClass(Upper("name"), name="gin_trgm_ops"), name="product_name_search"),
+            GinIndex(OpClass(Upper("sku"), name="gin_trgm_ops"), name="product_sku_search"),
+            GinIndex(OpClass(Upper("description"), name="gin_trgm_ops"), name="product_description_search"),
         ]
         constraints = [
             models.UniqueConstraint(Lower("sku"), name="product_sku_unique_ignoring_case"),
