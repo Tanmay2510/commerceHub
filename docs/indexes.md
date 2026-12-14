@@ -1,7 +1,7 @@
 # CommerceHub: reporting indexes
 
 Which indexes the dashboard and reports use, what they gained, and which ones were deliberately not added (D24).
-Slice 10 adds the product list.
+The product list is in `docs/performance.md`.
 
 ## How this was measured
 

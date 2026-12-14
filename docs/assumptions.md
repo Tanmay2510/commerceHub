@@ -10,6 +10,7 @@ A61 to A64 were added in Slice 7 and approved on 14 December 2026.
 A65 to A70 were added in Slice 8 and approved on 14 December 2026.
 A71 to A77 were added in Slice 9 and approved on 14 December 2026.
 A78 to A82 were added in Slice 9b and approved on 14 December 2026.
+A83 was added in Slice 10 and approved on 14 December 2026.
 
 ## Pricing
 - **A1. Currency** is INR only.
@@ -41,6 +42,8 @@ A78 to A82 were added in Slice 9b and approved on 14 December 2026.
   digits, dots, hyphens and underscores.
 - **A42. A price of 0 is allowed** (the brief says non-negative), for example for free samples.
 - **A43. Product images** are JPEG, PNG or WebP, at most 5 MB. They can be uploaded but not yet edited or removed.
+- **A83. The public product list contains only the first image** of each product (lowest position, then oldest). The product page has all of
+  them. The field is called `images` in both.
 - **A44. Filtering by an unknown category id** is a 400, not an empty list. Products are sorted newest first by default.
 
 ## Stock and checkout

@@ -111,9 +111,9 @@ Required order scenarios:
 ## 4. Engineering expectations
 - [ ] Python: type hints, comprehensions, generator, decorator, context manager, dataclass where natural [all]
 - [ ] Django/DRF: service layer, serializers, permissions, justified signal and middleware choices [all]
-- [ ] PostgreSQL: constraints, indexes, foreign keys, transactions, locking, migrations, query plans [S3-S10]
-- [ ] `select_related` / `prefetch_related`; no N+1 queries [S4, S9, S10]
-- [ ] Product list optimised for thousands of records [S10]
+- [x] PostgreSQL: constraints, indexes, foreign keys, transactions, locking, migrations, query plans [S3-S10]
+- [x] `select_related` / `prefetch_related`; no N+1 queries [S4, S9, S10]
+- [x] Product list optimised for thousands of records [S10]
 - [ ] Able to explain: duplicate orders, stock concurrency, webhook idempotency, snapshots, authorisation, list speed
 
 ## 5. REST API

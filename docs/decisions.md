@@ -155,8 +155,11 @@ Entries marked (decide later) are settled in that slice and must be filled with 
   spreadsheet formula injection.
 
 ### D26. Product list is optimised with `select_related`, annotated `available`, a limited image prefetch and tested query counts
-- (decide later, Slice 10): page-number vs cursor pagination. Record the measured numbers and the reason in `docs/performance.md`.
-  A constant query count under `django_assert_max_num_queries` is the regression guard.
+- Decided in Slice 10: page-number (offset) pagination with at most 100 rows per page. The shop shows totals and page numbers, and the
+  last page of 5,000 products takes about 20 ms. With 100,000 products, skipping 99,000 rows took 490 ms against 0.2 ms with a
+  cursor, so that is when I would switch. Numbers and plans are in `docs/performance.md`.
+- One index per sort order. The first page's query went from 19.6 ms to 0.4 ms. A constant query count under
+  `django_assert_max_num_queries` is the regression guard.
 
 ## G. Security and operations
 
@@ -184,7 +187,7 @@ Entries marked (decide later) are settled in that slice and must be filled with 
 ## H. Deliberately not done (say these as limitations, not as gaps)
 - Real payment provider: simulated, with the real integration documented in `docs/payments.md`.
 - Real email delivery: console backend, since no mail provider is wired.
-- Full-text or fuzzy search: simple database search, adequate for the data size.
+- Full-text or fuzzy search: search finds exact pieces of text, with indexes to make that fast (D40). No ranking, no typo correction.
 - Caching and rate-limit storage: none beyond DRF throttling defaults. At scale I would add Redis.
 - The optional Flutter bonus.
 
@@ -246,6 +249,15 @@ Entries marked (decide later) are settled in that slice and must be filled with 
 - Rejected: plain CSS (more files and naming to manage); a component library (more code I did not write and would have to explain).
 - Trade-off: long class lists in the JSX, and one more build dependency.
 - Say it: "Tailwind keeps styling cheap, so the effort goes into the backend."
+
+### D40. Product search uses trigram indexes (the `pg_trgm` extension)
+- Why: search looks for text in the middle of the name, SKU and description, which a normal index cannot help with. Counting the
+  matches of "lamp" in 5,000 products went from 23 ms to 1 ms. The search code and its results did not change.
+- Rejected: reading the whole table each time (grows with the catalogue); PostgreSQL full-text search (matches whole words, so part
+  of a SKU would not be found); a search engine such as Elasticsearch (a second datastore to keep in step, D2).
+- Trade-off: three more indexes to update on every product edit, and the host must allow the extension. Searches of one or two letters
+  still read the whole table.
+- Say it: "The index stores every three-letter piece of the text, so the database can look up the middle of a word."
 
 ---
 

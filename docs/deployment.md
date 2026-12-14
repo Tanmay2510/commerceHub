@@ -39,3 +39,10 @@ Production variables, with placeholders in `.env.example`:
 Image URLs are signed and expire after one hour (the django-storages default), so the bucket can stay private.
 
 **Not done yet:** no bucket exists, and an upload to a real one has not been tested. That is part of Slice 12.
+
+## PostgreSQL extension
+
+The migration `catalog/0003` enables `pg_trgm` for product search (D40). It comes with PostgreSQL, and since version 13 the
+owner of a database may enable it without being a superuser.
+
+**Not done yet:** check in Slice 12 that the chosen host allows it.
