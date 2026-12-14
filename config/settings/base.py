@@ -8,6 +8,8 @@ from datetime import timedelta
 from decimal import Decimal
 from pathlib import Path
 
+from django.core.exceptions import ImproperlyConfigured
+
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
@@ -30,6 +32,7 @@ INSTALLED_APPS = [
     "apps.inventory",
     "apps.cart",
     "apps.orders",
+    "apps.payments",
 ]
 
 MIDDLEWARE = [
@@ -80,6 +83,15 @@ BUSINESS_TIME_ZONE = "Asia/Kolkata"
 TAX_RATE = Decimal("0.18")
 SHIPPING_FEE = Decimal("50.00")
 FREE_SHIPPING_FROM = Decimal("1000.00")
+
+# Payments. The secret is shared with the payment provider, which signs every webhook with it.
+PAYMENT_WEBHOOK_SECRET = os.environ["PAYMENT_WEBHOOK_SECRET"]
+if not PAYMENT_WEBHOOK_SECRET:
+    raise ImproperlyConfigured("PAYMENT_WEBHOOK_SECRET is empty, so anybody could sign a webhook.")
+# Lets customers decide the outcome of their own payment. For demos only (D20, A24).
+ENABLE_PAYMENT_SIMULATOR = os.environ.get("ENABLE_PAYMENT_SIMULATOR", "").lower() == "true"
+# How long an unpaid order keeps its stock (A10). Applied by `manage.py expire_reservations`.
+RESERVATION_TTL_MINUTES = int(os.environ.get("RESERVATION_TTL_MINUTES", "30"))
 
 REST_FRAMEWORK = {
     # Reads "Authorization: Bearer <access token>", then loads the user from the database on every request.
