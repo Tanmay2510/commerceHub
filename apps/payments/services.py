@@ -1,14 +1,18 @@
-"""Starting payments, handling the provider's webhooks and admin refunds.
+"""Starting payments, handling the provider's webhooks, admin refunds and expiring unpaid orders.
 
 Every function locks the order first, then the payment, then (inside the state machine) the stock (D34).
 """
 
 import logging
+from datetime import timedelta
 
+from django.conf import settings
 from django.db import IntegrityError, transaction
+from django.db.models import QuerySet
 from django.utils import timezone
 
 from apps.accounts.models import User
+from apps.core.exceptions import DomainError
 from apps.orders.models import Order, OrderStatus
 from apps.orders.state_machine import transition
 from apps.payments import gateway
@@ -142,3 +146,36 @@ def refund_by_admin(payment: Payment, actor: User, reason: str) -> Payment:
     if payment.refund_status == RefundStatus.NONE:
         raise PaymentNotRefundable(details={"order_status": order.status, "payment_status": payment.status})
     return refund_payment(payment, actor, reason)
+
+
+# --- Reservation expiry ---
+
+
+def expire_reservations() -> int:
+    """Cancel unpaid orders that are too old, which releases their stock. Returns how many were cancelled."""
+    expired = 0
+    for order_id in _overdue_order_ids():
+        try:
+            with transaction.atomic():  # One transaction per order: short locks, and one bad order stops no others.
+                # Asked again under the lock, because it may have been paid since. An order that somebody is working
+                # on right now is skipped. If it is still unpaid afterwards, the next run takes it.
+                order = _overdue_orders().select_for_update(skip_locked=True).filter(pk=order_id).first()
+                if order is None:
+                    continue
+                transition(order, OrderStatus.CANCELLED, None, "Reservation expired")
+        except DomainError:
+            logger.exception("Order %s could not be expired", order_id)
+        else:
+            expired += 1
+    return expired
+
+
+def _overdue_order_ids() -> list[int]:
+    return list(_overdue_orders().order_by("pk").values_list("pk", flat=True))
+
+
+def _overdue_orders() -> QuerySet[Order]:
+    cutoff = timezone.now() - timedelta(minutes=settings.RESERVATION_TTL_MINUTES)
+    return Order.objects.filter(status=OrderStatus.PENDING, created_at__lt=cutoff).exclude(
+        payments__status=PaymentStatus.SUCCEEDED
+    )
