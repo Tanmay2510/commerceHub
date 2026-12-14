@@ -10,6 +10,7 @@ urlpatterns = [
     path("api/", include("apps.cart.urls")),
     path("api/", include("apps.orders.urls")),
     path("api/", include("apps.payments.urls")),
+    path("api/", include("apps.reports.urls")),
 ]
 
 if settings.DEBUG:
