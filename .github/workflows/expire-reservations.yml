@@ -1,0 +1,38 @@
+# Cancels unpaid orders on the live site, so their stock can be sold again (D23). Vercel's free plan runs a job only once a day.
+# Not more often than every 30 minutes: each run wakes the free database, which has a limited number of hours a month.
+name: Expire reservations
+
+on:
+  schedule:
+    - cron: "10,40 * * * *" # Not on the full hour, when GitHub is busiest and delays or skips jobs.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: expire-reservations
+
+jobs:
+  expire:
+    if: vars.SITE_URL != '' # Does nothing until the site is deployed.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      DJANGO_SETTINGS_MODULE: config.settings.prod
+      POSTGRES_HOST: ${{ secrets.POSTGRES_HOST }}
+      POSTGRES_DB: ${{ secrets.POSTGRES_DB }}
+      POSTGRES_USER: ${{ secrets.POSTGRES_USER }}
+      POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+      POSTGRES_SSLMODE: require
+      # The settings need these to load, but this command does not use them.
+      DJANGO_SECRET_KEY: unused
+      PAYMENT_WEBHOOK_SECRET: unused
+      DJANGO_ALLOWED_HOSTS: unused
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python manage.py expire_reservations

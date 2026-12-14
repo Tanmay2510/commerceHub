@@ -20,6 +20,9 @@ htmlcov/
 node_modules/
 dist/
 
+# Made by "vercel link"
+.vercel/
+
 # Editors and OS
 .vscode/
 .idea/

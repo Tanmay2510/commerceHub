@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": { "deploymentEnabled": false },
+  "regions": ["sin1"],
+  "services": {
+    "django": { "runtime": "container", "root": ".", "entrypoint": "Dockerfile" },
+    "frontend": { "runtime": "container", "root": "frontend", "entrypoint": "Dockerfile" }
+  },
+  "rewrites": [
+    { "source": "/(api|admin|static|health)/(.*)", "destination": { "service": "django" } },
+    { "source": "/(.*)", "destination": { "service": "frontend" } }
+  ]
+}
