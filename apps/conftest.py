@@ -3,11 +3,18 @@
 from collections.abc import Callable
 
 import pytest
+from django.core.cache import cache
 from rest_framework.test import APIClient
 
 from apps.accounts.models import Role, User
 
 PASSWORD = "a-test-only-password"
+
+
+@pytest.fixture(autouse=True)
+def fresh_throttle_counts() -> None:
+    """Request counts live in the cache, which is not rolled back. Without this, tests would use up each other's logins."""
+    cache.clear()
 
 
 @pytest.fixture

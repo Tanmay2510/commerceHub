@@ -132,6 +132,16 @@ REST_FRAMEWORK = {
     "DEFAULT_PAGINATION_CLASS": "apps.core.pagination.DefaultPagination",
     "EXCEPTION_HANDLER": "apps.core.error_handler.api_exception_handler",
     "DEFAULT_SCHEMA_CLASS": "apps.core.schema.TaggedAutoSchema",
+    # Requests per IP address. A view opts in with `throttle_scope`. Counted in each process's own memory, see
+    # docs/security.md.
+    "DEFAULT_THROTTLE_RATES": {
+        "login": "10/min",
+        "register": "20/hour",
+        "password_reset": "10/hour",
+    },
+    # How many proxies of ours stand in front of the app. Each adds the address it saw to X-Forwarded-For. With 0 that header
+    # is ignored: otherwise a client could send a new made-up address with every request and never be throttled.
+    "NUM_PROXIES": int(os.environ.get("NUM_PROXIES", "0")),
 }
 
 SPECTACULAR_SETTINGS = {

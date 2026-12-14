@@ -10,6 +10,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.serializers import BaseSerializer
+from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 from rest_framework.viewsets import ModelViewSet
 
@@ -32,13 +33,19 @@ from apps.core.permissions import IsAdminOrAbove, IsCustomer, IsOwner
 
 
 class PublicAPIView(APIView):
-    """No login needed. Tokens are not even read, so an expired one in the header cannot block a login."""
+    """No login needed. Tokens are not even read, so an expired one in the header cannot block a login.
+
+    Each subclass sets `throttle_scope`, the name of its limit in settings. Like express-rate-limit: too many is a 429.
+    """
 
     authentication_classes = []
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
 
 
 class RegisterView(PublicAPIView):
+    throttle_scope = "register"
+
     @extend_schema(request=RegisterSerializer, responses={201: ProfileSerializer})
     def post(self, request: Request) -> Response:
         serializer = RegisterSerializer(data=request.data)
@@ -48,6 +55,8 @@ class RegisterView(PublicAPIView):
 
 
 class LoginView(PublicAPIView):
+    throttle_scope = "login"
+
     @extend_schema(request=LoginSerializer, responses=TokenPairSerializer)
     def post(self, request: Request) -> Response:
         serializer = LoginSerializer(data=request.data)
@@ -57,6 +66,8 @@ class LoginView(PublicAPIView):
 
 
 class PasswordResetView(PublicAPIView):
+    throttle_scope = "password_reset"
+
     @extend_schema(request=PasswordResetSerializer, responses={200: MessageSerializer})
     def post(self, request: Request) -> Response:
         serializer = PasswordResetSerializer(data=request.data)
@@ -66,6 +77,8 @@ class PasswordResetView(PublicAPIView):
 
 
 class PasswordResetConfirmView(PublicAPIView):
+    throttle_scope = "password_reset"  # One shared limit for both steps.
+
     @extend_schema(request=PasswordResetConfirmSerializer, responses={204: None})
     def post(self, request: Request) -> Response:
         serializer = PasswordResetConfirmSerializer(data=request.data)
