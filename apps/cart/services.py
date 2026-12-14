@@ -228,7 +228,7 @@ def update_coupon(coupon_id: int, changes: dict[str, Any]) -> Coupon:
 
 
 def _save_coupon(coupon: Coupon, update_fields: list[str] | None = None) -> None:
-    _check_coupon_rules(coupon)
+    check_coupon_rules(coupon)
     try:
         with transaction.atomic():  # A savepoint, so a failed write does not break the outer transaction (D37).
             coupon.save(update_fields=update_fields)
@@ -238,8 +238,8 @@ def _save_coupon(coupon: Coupon, update_fields: list[str] | None = None) -> None
         raise CouponCodeAlreadyExists from exc
 
 
-def _check_coupon_rules(coupon: Coupon) -> None:
-    """Rules that compare two fields. Single fields are checked by the serializer."""
+def check_coupon_rules(coupon: Coupon) -> None:
+    """Rules that compare two fields. Single fields are checked by the serializer or the admin form."""
     is_percent = coupon.discount_type == DiscountType.PERCENT
     problems = {}
     if is_percent and coupon.value > 100:

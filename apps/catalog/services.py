@@ -51,7 +51,7 @@ def create_category(data: dict[str, Any]) -> Category:
         # For example a name written only in Hindi: slugify() keeps ASCII letters and digits only.
         raise SlugRequired
     if data.get("parent"):
-        _check_parent(data["parent"])
+        check_parent(data["parent"])
     with unique_conflicts_as_domain_errors():
         return Category.objects.create(**{**data, "slug": slug})
 
@@ -59,7 +59,7 @@ def create_category(data: dict[str, Any]) -> Category:
 @transaction.atomic
 def update_category(category: Category, changes: dict[str, Any]) -> Category:
     if changes.get("parent"):
-        _check_parent(changes["parent"], category)
+        check_parent(changes["parent"], category)
     with unique_conflicts_as_domain_errors():
         _save_changes(category, changes)
     return category
@@ -71,7 +71,7 @@ def set_category_active(category: Category, is_active: bool) -> Category:
     return category
 
 
-def _check_parent(parent: Category, category: Category | None = None) -> None:
+def check_parent(parent: Category, category: Category | None = None) -> None:
     """Refuse a parent that would make a cycle or a third level. Call inside a transaction.
 
     Both rows are locked, lowest id first. Otherwise "A under B" and "B under A" could each pass the check

@@ -54,6 +54,18 @@ class User(AbstractBaseUser):
     def __str__(self) -> str:
         return self.email
 
+    # Django admin asks these three questions. Roles replace Django's groups and permissions (D8). What can be changed
+    # in Django admin is limited per model, in the admin.py files.
+    @property
+    def is_staff(self) -> bool:
+        return self.role in (Role.ADMIN, Role.SUPER_ADMIN)
+
+    def has_perm(self, perm: str, obj: Any = None) -> bool:
+        return self.is_active and self.is_staff
+
+    def has_module_perms(self, app_label: str) -> bool:
+        return self.is_active and self.is_staff
+
 
 class Address(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="addresses")
