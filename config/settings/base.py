@@ -89,10 +89,12 @@ DATABASES = {
         "PASSWORD": os.environ["POSTGRES_PASSWORD"],
         "HOST": os.environ["POSTGRES_HOST"],
         "PORT": os.environ.get("POSTGRES_PORT", "5432"),
-        # "require" for a database that is reached over the internet. "prefer" also accepts one without encryption.
-        "OPTIONS": {"sslmode": os.environ.get("POSTGRES_SSLMODE", "prefer")},
-        # Seconds. Fail quickly when the database is unreachable instead of hanging the request.
-        "OPTIONS": {"connect_timeout": 5},
+        "OPTIONS": {
+            # "require" for a database that is reached over the internet. "prefer" also accepts one without encryption.
+            "sslmode": os.environ.get("POSTGRES_SSLMODE", "prefer"),
+            # Seconds. Fail quickly when the database is unreachable instead of hanging the request.
+            "connect_timeout": 5,
+        },
     }
 }
 

@@ -66,6 +66,12 @@ def test_lists_are_read_from_the_environment() -> None:
     ) == [["a.example.com", "b.example.com"], ["https://a.example.com"]]
 
 
+def test_the_database_connection_can_require_encryption() -> None:
+    [databases] = production("DATABASES", POSTGRES_SSLMODE="require")
+
+    assert databases["default"]["OPTIONS"] == {"sslmode": "require", "connect_timeout": 5}
+
+
 def test_the_storage_keys_are_passed_on() -> None:
     """Under our own names, because AWS_ACCESS_KEY_ID does not reach the app on Vercel."""
     [storages] = production("STORAGES", S3_ACCESS_KEY_ID="test-id", S3_SECRET_ACCESS_KEY="test-secret")
