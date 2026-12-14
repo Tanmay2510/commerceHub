@@ -46,3 +46,20 @@ The migration `catalog/0003` enables `pg_trgm` for product search (D40). It come
 owner of a database may enable it without being a superuser.
 
 **Not done yet:** check in Slice 12 that the chosen host allows it.
+
+## Security
+
+The reasons are in `docs/security.md`.
+
+| Variable | Meaning |
+|---|---|
+| `DJANGO_SETTINGS_MODULE` | `config.settings.prod`. With `dev` the site would show its errors to everybody. |
+| `DJANGO_SECRET_KEY` | Long and random, different from development. It also signs the login tokens. |
+| `DJANGO_ALLOWED_HOSTS` | Required: the site's host names, separated by commas. `*` is refused. |
+| `CSRF_TRUSTED_ORIGINS` | The site's address with `https://`, for the forms of Django admin. |
+| `TRUST_PROXY_SSL_HEADER` | `true` if the proxy in front always sets `X-Forwarded-Proto` itself. Needed behind Nginx, or every page redirects to itself for ever. |
+| `SECURE_SSL_REDIRECT` | `true` unless set. |
+| `SECURE_HSTS_SECONDS` | 3600 unless set. Raise it to 31536000 once HTTPS works. |
+| `NUM_PROXIES` | How many proxies stand in front of the app. 0 unless set. Wrong values break the login limits. |
+
+**Not done yet:** which values `NUM_PROXIES` and `TRUST_PROXY_SSL_HEADER` need on the chosen host is checked in Slice 12.

@@ -11,6 +11,7 @@ A65 to A70 were added in Slice 8 and approved on 14 December 2026.
 A71 to A77 were added in Slice 9 and approved on 14 December 2026.
 A78 to A82 were added in Slice 9b and approved on 14 December 2026.
 A83 was added in Slice 10 and approved on 14 December 2026.
+A84 to A86 were added in Slice 11 and approved on 14 December 2026.
 
 ## Pricing
 - **A1. Currency** is INR only.
@@ -147,3 +148,9 @@ A83 was added in Slice 10 and approved on 14 December 2026.
 - **A82. Admins use two places:** the React pages under `/dashboard` for orders, stock, payments and refunds, user access and product
   images, and Django admin for products, categories, coupons and low-stock thresholds. Only changing a role has no screen; it needs a
   super admin and the API.
+
+## Security and API documentation
+- **A84. Limits per IP address:** 10 logins a minute, 20 registrations an hour, and 10 password-reset requests an hour for both steps
+  together. Each server process counts for itself (`docs/security.md`).
+- **A85. The API documentation is public,** also in production, so evaluators can read it without an account.
+- **A86. HSTS starts at one hour** and does not include subdomains. It is raised to a year by a variable once HTTPS has proved to work.

@@ -17,7 +17,7 @@ Tick a line only when a test or a manual check proves it.
 - [x] Password change [S2]
 - [x] Password reset [S2]
 - [x] Roles: Super Admin, Admin, Customer [S1, S2]
-- [ ] Role permissions on every protected endpoint [S2, S11]
+- [x] Role permissions on every protected endpoint [S2, S11]
 - [x] Customers access only their own profile, cart, addresses, payments and orders [S2, S5, S6a, S8]
 - [x] Account activation and deactivation [S2]
 - [x] Meaningful validation and error responses [S1, S2]
@@ -97,7 +97,7 @@ Required order scenarios:
 - [x] Order report: search, filter, sort and paginate [S9]
 - [x] Order report: CSV export [S9]
 - [x] No hardcoded numbers [S9]
-- [ ] No sensitive data exposed to unauthorised roles [S9, S11]
+- [x] No sensitive data exposed to unauthorised roles [S9, S11]
 
 ## 3.3 Reporting
 - [x] Daily sales [S9]
@@ -125,9 +125,9 @@ Required order scenarios:
 - [x] Admin inventory endpoints [S4]
 - [x] Dashboard and report endpoints [S9]
 - [ ] Correct HTTP methods and status codes; consistent success and error formats [S1-S9]
-- [ ] Object-level permissions, pagination, filtering and sorting [S2-S9]
-- [ ] Interactive OpenAPI / Swagger documentation [S11]
-- [ ] No traces, secrets or payment credentials in responses [S1, S11]
+- [x] Object-level permissions, pagination, filtering and sorting [S2-S9]
+- [x] Interactive OpenAPI / Swagger documentation [S11]
+- [x] No traces, secrets or payment credentials in responses [S1, S11]
 
 ## 6. Docker and deployment
 - [ ] Django container [S1, S12]
@@ -152,7 +152,7 @@ Required order scenarios:
 - [x] Checkout, order creation and duplicate requests [S6a, S6b]
 - [x] Reservation, release and concurrent purchase [S4, S6b]
 - [x] Repeated payment/webhook callbacks and cancellation [S7, S8]
-- [ ] Admin-only endpoints and invalid order transitions [S7, S11]
+- [x] Admin-only endpoints and invalid order transitions [S7, S11]
 - [ ] Instructions to run tests from a clean environment [S13]
 - [x] Isolated test database; no production data [S1]
 
