@@ -10,5 +10,11 @@
 venv
 **/node_modules
 docs
+frontend
+nginx
+.github
+Dockerfile
+docker-compose*.yml
+vercel.json
 media
 staticfiles

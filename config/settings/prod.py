@@ -5,7 +5,7 @@ import os
 from django.core.exceptions import ImproperlyConfigured
 
 from .base import *  # noqa: F403
-from .base import ALLOWED_HOSTS, env_bool, env_list
+from .base import ALLOWED_HOSTS, MIDDLEWARE, env_bool, env_list
 
 DEBUG = False  # Written here and never read from the environment, so no variable can turn it on.
 
@@ -33,6 +33,12 @@ CSRF_COOKIE_SECURE = True
 # Where the forms of Django admin may be sent from, with the scheme: https://shop.example.com
 CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
 
+# --- Files ---
+
+# WhiteNoise serves /static/ from inside Django, like express.static(), so no web server has to share a folder with it.
+# It must come directly after SecurityMiddleware, the first one.
+MIDDLEWARE = [MIDDLEWARE[0], "whitenoise.middleware.WhiteNoiseMiddleware", *MIDDLEWARE[1:]]
+
 # Uploads go to S3-compatible storage, because the container's own disk is lost on every deploy (D31).
 # boto3 reads AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY from the environment by itself.
 # There is no bucket yet, so a missing name does not stop the app: only image uploads fail until it is set.
@@ -46,8 +52,10 @@ STORAGES = {
             "endpoint_url": os.environ.get("S3_ENDPOINT_URL") or None,
             # Image links are signed. Newer AWS regions and some other providers reject the old default, version 2.
             "signature_version": "s3v4",
+            # "path" puts the bucket name after the host name instead of in it. Neon needs that, AWS does not.
+            "addressing_style": os.environ.get("S3_ADDRESSING_STYLE") or None,
         },
     },
-    # Setting STORAGES replaces Django's whole default, so this entry has to be repeated.
-    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    # Adds a hash of the content to each file name, so browsers can keep the files for ever, and compresses them.
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
 }

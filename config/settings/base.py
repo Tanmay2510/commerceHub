@@ -77,8 +77,9 @@ TEMPLATES = [
     },
 ]
 
-# The CSS and JavaScript of Django admin. Serving them in production is part of Slice 12.
+# The CSS and JavaScript of Django admin. `collectstatic` copies them to STATIC_ROOT when the production image is built.
 STATIC_URL = "/static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
 DATABASES = {
     "default": {
@@ -88,6 +89,8 @@ DATABASES = {
         "PASSWORD": os.environ["POSTGRES_PASSWORD"],
         "HOST": os.environ["POSTGRES_HOST"],
         "PORT": os.environ.get("POSTGRES_PORT", "5432"),
+        # "require" for a database that is reached over the internet. "prefer" also accepts one without encryption.
+        "OPTIONS": {"sslmode": os.environ.get("POSTGRES_SSLMODE", "prefer")},
         # Seconds. Fail quickly when the database is unreachable instead of hanging the request.
         "OPTIONS": {"connect_timeout": 5},
     }
