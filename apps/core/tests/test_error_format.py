@@ -11,6 +11,7 @@ from rest_framework.response import Response
 from rest_framework.test import APIRequestFactory
 from rest_framework.views import APIView
 
+from apps.catalog.views import ProductViewSet
 from apps.core.error_views import server_error
 from apps.core.exceptions import DomainError
 
@@ -96,6 +97,22 @@ def test_unexpected_exception_is_not_turned_into_an_api_error() -> None:
     """Bugs must reach Django, which logs them and calls handler500."""
     with pytest.raises(RuntimeError):
         call_view(raise_error(RuntimeError("secret internal detail")))
+
+
+def test_a_crash_in_a_real_endpoint_reveals_nothing(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The whole way through Django, with DEBUG off as in production."""
+
+    def crash(*args, **kwargs) -> None:
+        raise RuntimeError("secret internal detail")
+
+    monkeypatch.setattr(ProductViewSet, "list", crash)
+
+    response = Client(raise_request_exception=False).get("/api/products/")
+
+    assert response.status_code == 500
+    assert response.json() == {
+        "error": {"code": "SERVER_ERROR", "message": "Something went wrong on our side.", "details": {}}
+    }
 
 
 def test_server_error_response_reveals_nothing(rf) -> None:
