@@ -1,13 +1,31 @@
-# Local development. Values written as ${NAME} are read from the .env file.
+# The production setup on one machine:  cp .env.example .env  and then  docker compose up --build
+# Open http://localhost:8080. Development and the tests use docker-compose.dev.yml.
+# Values written as ${NAME} are read from the .env file.
+name: commercehub-prod  # Its own name, so it never shares a database with development.
+
+# What all services that run Django have in common. "x-" means that Compose itself ignores this block.
+x-django: &django
+  image: commercehub-django
+  env_file: .env
+  environment: &django-environment
+    DJANGO_SETTINGS_MODULE: config.settings.prod
+    POSTGRES_HOST: db
+    POSTGRES_PORT: 5432
+    PORT: 8000
+    # Nginx is the one proxy in front of Django, and it sets X-Forwarded-Proto itself.
+    NUM_PROXIES: 1
+    TRUST_PROXY_SSL_HEADER: "true"
+
 services:
   db:
     image: postgres:16
+    restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB}
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql/data  # Survives "docker compose down", but not "down -v".
     healthcheck:
       # $$ stops Compose from substituting, so the container's own variables are used.
       test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
@@ -15,21 +33,50 @@ services:
       timeout: 3s
       retries: 10
 
-  web:
+  # Runs once and stops. The services below wait until it has succeeded, so no web process ever migrates (D29).
+  migrate:
+    <<: *django
     build: .
-    # The auto-reloading dev server replaces the image's gunicorn command locally.
-    # Migrations are a separate command on purpose (D29).
-    command: python manage.py runserver 0.0.0.0:8000
-    env_file: .env
-    ports:
-      - "8000:8000"
-    volumes:
-      - .:/app
-      - media:/app/media
+    command: python manage.py migrate --noinput
     depends_on:
       db:
         condition: service_healthy
 
+  web:
+    <<: *django
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      # /health/ also asks the database. The image has no curl, but it has Python.
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://localhost:8000/health/', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # Cancels unpaid orders, so their stock can be sold again (D23).
+  scheduler:
+    <<: *django
+    restart: unless-stopped
+    command: sh -c "while true; do python manage.py expire_reservations; sleep 300; done"
+    init: true  # Passes the stop signal on, so "docker compose down" does not have to wait.
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  # The only service that can be reached from outside.
+  nginx:
+    build: frontend
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./nginx:/etc/nginx/proxy:ro
+    depends_on:
+      web:
+        condition: service_healthy
+
 volumes:
-  media:
   postgres_data:

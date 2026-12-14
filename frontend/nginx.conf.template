@@ -1,0 +1,27 @@
+server {
+    listen ${PORT};
+    root /usr/share/nginx/html;
+
+    server_tokens off;  # Do not tell visitors the version.
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options DENY always;
+
+    gzip on;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+
+    # In Docker Compose, nginx/django.conf is mounted here and sends /api/, /admin/ and so on to Django.
+    # On Vercel nothing is: there, vercel.json does it before a request gets here (D41).
+    include /etc/nginx/proxy/*.conf;
+
+    # Vite puts a hash of the content in these file names, so a changed file has a new name and the old one never expires.
+    location /assets/ {
+        expires 1y;
+        try_files $uri =404;
+    }
+
+    # React Router handles the page addresses in the browser, so an unknown path gets index.html, like app.get("*") in Express.
+    location / {
+        expires -1;  # Always ask for the newest index.html, as it names the current files.
+        try_files $uri /index.html;
+    }
+}
