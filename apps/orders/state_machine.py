@@ -6,6 +6,7 @@ from apps.accounts.models import Role, User
 from apps.inventory import services as inventory_services
 from apps.orders.exceptions import InvalidTransition
 from apps.orders.models import Order, OrderStatus, OrderStatusHistory
+from apps.payments.refunds import refund_order
 
 # Every allowed move. An empty set means the status is final.
 TRANSITIONS: dict[OrderStatus, set[OrderStatus]] = {
@@ -29,7 +30,13 @@ ADMIN_ONLY: set[tuple[OrderStatus, OrderStatus]] = {
 }
 
 # What the admin endpoint offers. CONFIRMED and PAYMENT_FAILED come only from payments (D38).
-ADMIN_TARGETS = [OrderStatus.PROCESSING, OrderStatus.SHIPPED, OrderStatus.DELIVERED, OrderStatus.CANCELLED]
+ADMIN_TARGETS = [
+    OrderStatus.PROCESSING,
+    OrderStatus.SHIPPED,
+    OrderStatus.DELIVERED,
+    OrderStatus.CANCELLED,
+    OrderStatus.REFUNDED,
+]
 
 
 @transaction.atomic
@@ -49,17 +56,20 @@ def transition(order: Order, to_status: OrderStatus, actor: User | None, reason:
     OrderStatusHistory.objects.create(
         order=order, from_status=from_status, to_status=to_status, actor=actor, reason=reason
     )
-    on_status_change(order, from_status, to_status)
+    on_status_change(order, to_status, actor, reason)
     return order
 
 
-def on_status_change(order: Order, from_status: OrderStatus, to_status: OrderStatus) -> None:
+def on_status_change(order: Order, to_status: OrderStatus, actor: User | None, reason: str) -> None:
     """Everything else that has to happen with a status change. Runs inside transition()'s transaction.
 
-    `from_status` is not needed yet: in every status that can lead to a release or a sale, the stock is still reserved.
+    The old status does not matter: in every status that can lead to a release or a sale, the stock is still reserved.
     """
+    # Before the stock, because payments are locked before inventory (D34).
     if to_status == OrderStatus.CANCELLED:
-        on_order_cancelled(order)  # Before the stock, because payments are locked before inventory (D34).
+        on_order_cancelled(order, actor, reason)
+    elif to_status == OrderStatus.REFUNDED:
+        refund_order(order, actor, reason)
 
     if to_status in (OrderStatus.CANCELLED, OrderStatus.PAYMENT_FAILED):
         change_stock = inventory_services.release
@@ -72,8 +82,9 @@ def on_status_change(order: Order, from_status: OrderStatus, to_status: OrderSta
         change_stock(item.product_id, item.quantity, f"order:{order.pk}")
 
 
-def on_order_cancelled(order: Order) -> None:
-    """Does nothing yet. Slice 8 refunds a paid order here."""
+def on_order_cancelled(order: Order, actor: User | None, reason: str) -> None:
+    """A paid order gets its money back at once (A21). An unpaid one has nothing to refund."""
+    refund_order(order, actor, reason)
 
 
 def _check_allowed(from_status: OrderStatus, to_status: OrderStatus, actor: User | None) -> None:

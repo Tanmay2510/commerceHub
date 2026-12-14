@@ -133,7 +133,7 @@ def test_skipping_a_step_is_refused(client: APIClient, orders: list[Order]) -> N
     assert response.data["error"]["code"] == "INVALID_TRANSITION"
 
 
-@pytest.mark.parametrize("to_status", ["CONFIRMED", "PAYMENT_FAILED", "REFUNDED", "PENDING", "LOST", ""])
+@pytest.mark.parametrize("to_status", ["CONFIRMED", "PAYMENT_FAILED", "PENDING", "LOST", ""])
 def test_statuses_the_endpoint_does_not_offer(client: APIClient, orders: list[Order], to_status: str) -> None:
     """CONFIRMED means paid (D38), so an admin cannot set it although the table allows PENDING -> CONFIRMED."""
     response = transition(client, orders[0], to_status)
