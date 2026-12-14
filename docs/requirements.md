@@ -3,11 +3,22 @@
 Source: the assignment brief. `[S4]` is the slice that delivers the line (see `docs/plan.md`).
 Tick a line only when a test or a manual check proves it.
 
+## Still open (14 December 2026)
+
+Everything that code and documentation can do is done. What is left needs a person:
+- **The video** (section 9).
+- **The submission message:** video link, and the evaluator logins sent privately (section 10).
+- **Keep the live site up** during the review (section 6). It is up now. It stops if a free-plan limit is reached.
+- **Be able to explain everything** without notes (section 4). `docs/decisions.md` ends with the likely questions.
+
+Done, but with a known gap: on the live site, unpaid orders do not expire yet, because the GitHub workflow that calls the job has no secrets
+(section 2.3). In Docker Compose and in the tests it works.
+
 ## 1. Interfaces
 - [x] Customer application: browse, search, cart, checkout, simulated payment, track orders [S9b]
 - [x] Admin dashboard: products, categories, inventory, customers, orders, coupons, payments, reports [S9, S9b]
-- [ ] REST APIs suitable for web or mobile clients [S2-S9]
-- [ ] Important rules enforced on the server and in the database, not only in the UI [S2-S8]
+- [x] REST APIs suitable for web or mobile clients [S2-S9]
+- [x] Important rules enforced on the server and in the database, not only in the UI [S2-S8]
 
 ## 2.1 Authentication and user management
 - [x] Registration [S2]
@@ -109,8 +120,8 @@ Required order scenarios:
 - [x] ORM aggregation used; reporting indexes explained [S9]
 
 ## 4. Engineering expectations
-- [ ] Python: type hints, comprehensions, generator, decorator, context manager, dataclass where natural [all]
-- [ ] Django/DRF: service layer, serializers, permissions, justified signal and middleware choices [all]
+- [x] Python: type hints, comprehensions, generator, decorator, context manager, dataclass where natural [all]
+- [x] Django/DRF: service layer, serializers, permissions, justified signal and middleware choices [all]
 - [x] PostgreSQL: constraints, indexes, foreign keys, transactions, locking, migrations, query plans [S3-S10]
 - [x] `select_related` / `prefetch_related`; no N+1 queries [S4, S9, S10]
 - [x] Product list optimised for thousands of records [S10]
@@ -124,7 +135,7 @@ Required order scenarios:
 - [x] Payments endpoints [S8]
 - [x] Admin inventory endpoints [S4]
 - [x] Dashboard and report endpoints [S9]
-- [ ] Correct HTTP methods and status codes; consistent success and error formats [S1-S9]
+- [x] Correct HTTP methods and status codes; consistent success and error formats [S1-S9]
 - [x] Object-level permissions, pagination, filtering and sorting [S2-S9]
 - [x] Interactive OpenAPI / Swagger documentation [S11]
 - [x] No traces, secrets or payment credentials in responses [S1, S11]
@@ -135,7 +146,7 @@ Required order scenarios:
 - [x] Nginx or equivalent reverse proxy [S12]
 - [x] Production Dockerfile and docker-compose.yml [S12]
 - [x] Configuration through environment variables; safe `.env.example` only [S1, S12]
-- [ ] Persistent database storage and backups [S12]
+- [x] Persistent database storage and backups [S12]
 - [x] Static files handled [S12]
 - [x] Media files not on an ephemeral filesystem [S3, S12]
 - [x] Migrations as a controlled release step [S12]
@@ -153,18 +164,18 @@ Required order scenarios:
 - [x] Reservation, release and concurrent purchase [S4, S6b]
 - [x] Repeated payment/webhook callbacks and cancellation [S7, S8]
 - [x] Admin-only endpoints and invalid order transitions [S7, S11]
-- [ ] Instructions to run tests from a clean environment [S13]
+- [x] Instructions to run tests from a clean environment [S13]
 - [x] Isolated test database; no production data [S1]
 
 ## 8. README
-- [ ] Overview, assumptions and technology choices [S13]
-- [ ] Architecture diagram [S13]
-- [ ] Database ER diagram [S13]
-- [ ] Local setup, Docker commands and environment-variable reference [S13]
-- [ ] API documentation link and representative usage [S13]
-- [ ] Deployment, migrations, static/media and test instructions [S13]
-- [ ] Decisions: concurrency, transactions, idempotency, security, query optimisation [S13]
-- [ ] Known limitations, trade-offs and future improvements [S13]
+- [x] Overview, assumptions and technology choices [S13]
+- [x] Architecture diagram [S13]
+- [x] Database ER diagram [S13]
+- [x] Local setup, Docker commands and environment-variable reference [S13]
+- [x] API documentation link and representative usage [S13]
+- [x] Deployment, migrations, static/media and test instructions [S13]
+- [x] Decisions: concurrency, transactions, idempotency, security, query optimisation [S13]
+- [x] Known limitations, trade-offs and future improvements [S13]
 
 ## 9. Video (5-8 minutes, own voice)
 - [ ] Architecture, 1 min
@@ -175,15 +186,15 @@ Required order scenarios:
 - [ ] Link opens without requesting access; no secrets visible
 
 ## 10. Submission
-- [ ] GitHub URL with meaningful commit history
-- [ ] Live application URL
-- [ ] Admin dashboard URL
-- [ ] API base URL
-- [ ] Swagger / OpenAPI URL
-- [ ] Hosting provider name
-- [ ] Database hosting and persistence note
+- [x] GitHub URL with meaningful commit history
+- [x] Live application URL
+- [x] Admin dashboard URL
+- [x] API base URL
+- [x] Swagger / OpenAPI URL
+- [x] Hosting provider name
+- [x] Database hosting and persistence note
 - [ ] Evaluator credentials shared privately
-- [ ] README, architecture diagram and ER diagram
+- [x] README, architecture diagram and ER diagram
 - [x] Dockerfile, docker-compose.yml and .env.example
-- [ ] Test suite and instructions
+- [x] Test suite and instructions
 - [ ] Video link

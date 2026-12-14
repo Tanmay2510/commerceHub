@@ -1,11 +1,10 @@
 # CommerceHub — engineering decisions
 
-The seed list of decisions the plan already makes.
-Before the live round, read each one and be able to say it in your own words. If you disagree with one, change it
+Every decision behind the project, with its reason. Before the live round, read each one and be able to say it in your own words. If you disagree with one, change it
 (and the code) rather than defend something you do not believe.
 
 Each entry: **Decision** · **Why** · **Rejected alternative** · **Trade-off** · **Say it like this**.
-Entries marked (decide later) are settled in that slice and must be filled with real numbers or reasons.
+Nothing is left to decide. Every entry was compared with the code on 14 December 2026 (Slice 13).
 
 ---
 
@@ -26,7 +25,8 @@ Entries marked (decide later) are settled in that slice and must be filled with 
 - Say it: "The database is the source of truth, so I let it be the lock manager too."
 
 ### D3. One error format, raised through `DomainError` subclasses
-- Why: clients get `{"error": {"code", "message", "details"}}` for every failure, and services never know about HTTP.
+- Why: clients get `{"error": {"code", "message", "details"}}` for every failure. Services never build a response: they raise an error
+  class, and the only thing about HTTP in that class is its status code.
 - Rejected: hand-built `Response(...)` in each view (inconsistent, easy to leak a trace).
 - Say it: "Services raise domain errors; one handler turns them into the response."
 
@@ -55,7 +55,8 @@ Entries marked (decide later) are settled in that slice and must be filled with 
 
 ### D9. Database constraints back up every rule that matters
 - `on_hand >= 0`, `reserved >= 0`, `reserved <= on_hand`, price >= 0, quantity > 0, unique SKU (case-insensitive),
-  unique (user, idempotency_key), one SUCCEEDED payment per order, unique webhook event id.
+  unique (user, idempotency_key), one SUCCEEDED and one INITIATED payment per order, unique webhook event id, one RESERVE, RELEASE
+  and SALE per order and product.
 - Why: validation in Python can be bypassed by a race, a bug or a shell. The constraint cannot.
 - Say it: "Python validation gives good error messages; the constraint gives the guarantee."
 
@@ -70,7 +71,7 @@ Entries marked (decide later) are settled in that slice and must be filled with 
 - Say it: "Reserved means promised; on_hand only drops when it physically leaves."
 
 ### D11. Reserve with one conditional UPDATE, not read-then-write
-- `UPDATE ... SET reserved = reserved + :qty WHERE id = :id AND on_hand >= reserved + :qty`, then check rows updated.
+- `UPDATE ... SET reserved = reserved + :qty WHERE product_id = :id AND on_hand >= reserved + :qty`, then check rows updated.
 - Why: it is one atomic statement. Under READ COMMITTED a second writer waits for the row lock, then re-evaluates the WHERE
   against the new value, so only one buyer gets the last unit. There is no gap between the check and the change. The row lock
   itself lasts until the transaction ends, so transactions that reserve stock are kept short.
@@ -103,8 +104,8 @@ Entries marked (decide later) are settled in that slice and must be filled with 
   compared in `docs/idempotency.md`); Redis (extra dependency); disabling the button in the UI (not a guarantee).
 
 ### D16. Checkout is one transaction in a fixed order
-- Lock cart, check for an existing order, validate, reprice from current data, redeem the coupon, create the order, reserve
-  stock, write items and history, clear the cart.
+- Lock cart, check for an existing order, validate, reprice from current data, count the coupon use, create the order with its items,
+  reserve stock, write the history, clear the cart.
 - Why: the order exists before reservation so the RESERVE movement can reference it. Any failure rolls everything back, including
   coupon usage, which gives "server error part-way through order creation leaves nothing behind".
 
@@ -141,7 +142,8 @@ Entries marked (decide later) are settled in that slice and must be filled with 
 - Finds old PENDING orders with no successful payment, locks each with `skip_locked`, cancels through the state machine.
 - Safe to run twice or at the same time as another run.
 - Trade-off: needs something to call it (platform cron or scheduler). With a queue and workers I would use delayed jobs.
-  In Compose a small `scheduler` service calls it every 5 minutes, on the live demo GitHub Actions every 30 minutes (D41).
+  In Compose a small `scheduler` service calls it every 5 minutes. For the live demo there is a GitHub Actions workflow that runs every
+  30 minutes (D41). **It is not switched on yet,** because its secrets are not set. Until then, unpaid orders there keep their stock.
 
 ## F. Reporting and performance
 
@@ -151,8 +153,8 @@ Entries marked (decide later) are settled in that slice and must be filled with 
 - Indexes are added only for queries that need them, each with `EXPLAIN ANALYZE` before and after in `docs/indexes.md`.
 
 ### D25. CSV export streams through a generator and `iterator()`
-- Why: memory stays flat for any number of orders. Cells starting with `=`, `+`, `-` or `@` are neutralised against
-  spreadsheet formula injection.
+- Why: memory stays flat for any number of orders. Text cells starting with `=`, `+`, `-`, `@`, a tab or a carriage return are
+  neutralised against spreadsheet formula injection.
 
 ### D26. Product list is optimised with `select_related`, annotated `available`, a limited image prefetch and tested query counts
 - Decided in Slice 10: page-number (offset) pagination with at most 100 rows per page. The shop shows totals and page numbers, and the
@@ -168,20 +170,23 @@ Entries marked (decide later) are settled in that slice and must be filled with 
 
 ### D28. JWT with short-lived access tokens and blacklisted refresh tokens
 - Rejected: server sessions (fine, but the brief is an API for several clients, including a possible mobile app).
-- Trade-off: an access token cannot be revoked before it expires, so its lifetime is kept short. Logout blacklists the refresh token.
+- Trade-off: an access token cannot be revoked before it expires, so it lives only 15 minutes. A refresh token lives 7 days, and logout
+  blacklists it. A deactivated user is locked out at once, because the user is loaded from the database on every request.
 
 ### D29. Migrations run as a controlled release step, not at web start
 - Why: with several web workers or replicas, every start would race to migrate. The brief requires this explicitly.
 - In Compose: the one-off service `migrate`, which `web` waits for. Live: a step in the GitHub Actions workflow `Release`, because
-  Vercel has no release command (D41).
+  Vercel has no release command (D41). The first releases were done by hand in the same order (migrate, then deploy), because the
+  workflow's secrets are not set yet.
 
-### D30. Nginx in front of gunicorn in Compose. On a managed platform the platform's edge does that job
+### D30. Nginx in front of gunicorn in Compose. On a managed platform the platform's edge does most of that job
 - Why: the brief asks for a reverse proxy "where appropriate". State exactly what Nginx does (static files, proxying, headers)
   and what the platform does instead (TLS, routing).
 - On the live demo Nginx still serves React, and Vercel does the rest (D41, table in `docs/deployment.md`).
 
 ### D31. Uploaded images go to S3-compatible storage in production; local disk only in development
 - Why: container filesystems on most platforms are ephemeral, and uploads would vanish on redeploy.
+- Live: a private bucket at Neon. The API hands out signed links that expire after one hour.
 
 ### D32. Containers run as a non-root user from a multi-stage image. Secrets only via environment variables
 - `.env.example` has placeholders only. Evaluator credentials are shared privately and are not in the repo.
@@ -263,7 +268,9 @@ Entries marked (decide later) are settled in that slice and must be filled with 
 
 ### D41. The live demo runs on Vercel, with Neon for PostgreSQL and images, and GitHub Actions for releases and the expiry job
 - Why: it costs nothing and runs the same two Docker images as Docker Compose, on one address. Vercel's free plan has no database, no
-  migration step and only daily jobs, so the other two fill those gaps. The tests and the migration must succeed before anything goes live.
+  migration step and only daily jobs, so the other two fill those gaps. In the `Release` workflow, the tests and the migration must
+  succeed before anything goes live.
+- State on 14 December 2026: Vercel and Neon are live. The two workflows exist but are waiting for their secrets (D23, D29).
 - Rejected: Render's free plan (a minute to wake up, a database that expires after 30 days, no private traffic between free services, and it
   would need Neon and GitHub Actions too); Railway Hobby (simpler, everything in one place, but $5 a month); Django serving React (the
   live setup would differ from Compose).

@@ -183,7 +183,8 @@ changes tables, make a copy yourself and keep it somewhere else. This works for 
 ```
 docker run --rm -e PGPASSWORD -e PGSSLMODE=require postgres:16 pg_dump -h HOST -U USER -d DATABASE -Fc > backup.dump
 ```
-In Windows PowerShell 5, `>` damages binary files, so run it in Git Bash. `pg_restore --clean --if-exists` puts it back. For a real shop I would
+In Windows PowerShell 5, `>` damages binary files, so run it in Git Bash. `pg_restore --clean --if-exists` puts it back. I tried it on 14 December 2026:
+a dump of the live database restored completely into an empty PostgreSQL 16. For a real shop I would
 use a paid plan with a longer history, plus an automatic daily dump to another provider, and practise the restore.
 
 **Product images.** Permanent uploads must never sit on a container's own filesystem: a redeploy, restart or move starts a fresh container, and every
