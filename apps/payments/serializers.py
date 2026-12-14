@@ -3,7 +3,7 @@
 from rest_framework import serializers
 
 from apps.payments import gateway
-from apps.payments.models import Payment
+from apps.payments.models import Payment, WebhookResult
 
 
 class InitiatePaymentSerializer(serializers.Serializer):
@@ -35,6 +35,15 @@ class PaymentSerializer(serializers.ModelSerializer):
             "failure_reason",
             "created_at",
         ]
+
+
+class WebhookResultSerializer(serializers.Serializer):
+    status = serializers.ChoiceField(choices=WebhookResult.choices)
+
+
+class SimulateResultSerializer(serializers.Serializer):
+    webhook_status = serializers.ChoiceField(choices=WebhookResult.choices)
+    payment = PaymentSerializer()
 
 
 # --- Admin ---

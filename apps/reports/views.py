@@ -1,8 +1,10 @@
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from datetime import date, timedelta
 from typing import Any
 
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import OpenApiParameter, extend_schema, inline_serializer
+from rest_framework import serializers
 from rest_framework.generics import GenericAPIView
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -15,6 +17,7 @@ from apps.core.permissions import IsAdminOrAbove
 from apps.reports import services
 from apps.reports.serializers import (
     BestSellerSerializer,
+    CustomerPurchasesSerializer,
     CustomerSerializer,
     CustomerTotalsSerializer,
     DailySalesSerializer,
@@ -31,6 +34,7 @@ from apps.reports.serializers import (
 class DashboardView(APIView):
     permission_classes = [IsAdminOrAbove]
 
+    @extend_schema(responses=DashboardSerializer)
     def get(self, request: Request) -> Response:
         dashboard = {
             "totals": services.dashboard_totals(),
@@ -39,6 +43,19 @@ class DashboardView(APIView):
             "recent_payments": services.recent_payments(),
         }
         return Response(DashboardSerializer(dashboard).data)
+
+
+def report_docs(name: str, row_serializer: type[Serializer], query: type[Serializer] = DateRangeSerializer) -> Callable:
+    """A decorator that documents one report: its query parameters, and the answer built in ReportView.get()."""
+    answer = inline_serializer(
+        name,
+        {
+            "date_from": serializers.DateField(allow_null=True),
+            "date_to": serializers.DateField(allow_null=True),
+            "results": row_serializer(many=True),
+        },
+    )
+    return extend_schema(parameters=[query], responses=answer)
 
 
 class ReportView(APIView):
@@ -68,6 +85,7 @@ class ReportView(APIView):
         )
 
 
+@report_docs("DailySalesReport", DailySalesSerializer)
 class DailySalesView(ReportView):
     """?date_from=2026-12-01&date_to=2026-12-31. The last 30 days unless told otherwise."""
 
@@ -80,6 +98,7 @@ class DailySalesView(ReportView):
         return services.daily_sales(**params)
 
 
+@report_docs("MonthlyRevenueReport", MonthlyRevenueSerializer)
 class MonthlyRevenueView(ReportView):
     """?date_from=2026-01-01&date_to=2026-12-31. Starts in the same month of last year unless told otherwise."""
 
@@ -92,6 +111,7 @@ class MonthlyRevenueView(ReportView):
         return services.monthly_revenue(**params)
 
 
+@report_docs("BestSellersReport", BestSellerSerializer, TopListSerializer)
 class BestSellersView(ReportView):
     """?limit=10&date_from=2026-12-01. Most units first."""
 
@@ -102,6 +122,7 @@ class BestSellersView(ReportView):
         return services.best_sellers(**params)
 
 
+@report_docs("TopCategoriesReport", TopCategorySerializer, TopListSerializer)
 class TopCategoriesView(ReportView):
     """?limit=10&date_from=2026-12-01. Highest sales first."""
 
@@ -112,6 +133,7 @@ class TopCategoriesView(ReportView):
         return services.top_categories(**params)
 
 
+@report_docs("OrderStatusReport", StatusCountSerializer)
 class OrderStatusView(ReportView):
     """?date_from=2026-12-01. All orders, paid or not."""
 
@@ -126,6 +148,10 @@ class CustomerPurchasesView(GenericAPIView):
 
     permission_classes = [IsAdminOrAbove]
 
+    @extend_schema(
+        parameters=[DateRangeSerializer, OpenApiParameter("page", int), OpenApiParameter("page_size", int)],
+        responses=CustomerPurchasesSerializer,
+    )
     def get(self, request: Request, user_id: int) -> Response:
         customer = get_object_or_404(User, pk=user_id, role=Role.CUSTOMER)
         query = DateRangeSerializer(data=request.query_params)

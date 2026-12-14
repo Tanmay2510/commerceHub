@@ -32,6 +32,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "rest_framework_simplejwt.token_blacklist",
     "django_filters",
+    "drf_spectacular",
     "apps.core",
     "apps.accounts",
     "apps.catalog",
@@ -130,6 +131,35 @@ REST_FRAMEWORK = {
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "DEFAULT_PAGINATION_CLASS": "apps.core.pagination.DefaultPagination",
     "EXCEPTION_HANDLER": "apps.core.error_handler.api_exception_handler",
+    "DEFAULT_SCHEMA_CLASS": "apps.core.schema.TaggedAutoSchema",
+}
+
+SPECTACULAR_SETTINGS = {
+    "TITLE": "CommerceHub API",
+    "VERSION": "1.0.0",
+    "DESCRIPTION": (
+        "Log in with `POST /api/auth/login/`, press **Authorize** and paste the `access` token. It works for 15 minutes.\n\n"
+        "Every error looks like this: `{\"error\": {\"code\": \"...\", \"message\": \"...\", \"details\": {}}}`. "
+        "Money is sent as text, such as `\"499.00\"`, because JSON numbers may lose cents."
+    ),
+    "SERVE_INCLUDE_SCHEMA": False,
+    # Separate request and response shapes, so a password is never listed as something the API returns.
+    "COMPONENT_SPLIT_REQUEST": True,
+    # Several models have a field called "status". These are the names of their lists of choices in the document.
+    "ENUM_NAME_OVERRIDES": {
+        "OrderStatus": "apps.orders.models.OrderStatus",
+        "PaymentStatus": "apps.payments.models.PaymentStatus",
+        "WebhookOutcome": "apps.payments.models.WebhookResult",
+    },
+    "POSTPROCESSING_HOOKS": [
+        "drf_spectacular.hooks.postprocess_schema_enums",  # The default one.
+        "apps.core.schema.add_error_response",
+    ],
+    # The two pages load their JavaScript from a CDN. Fixed versions, so it cannot change without us noticing.
+    "SWAGGER_UI_DIST": "https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.36.0",
+    "SWAGGER_UI_FAVICON_HREF": "https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.36.0/favicon-32x32.png",
+    # Not version 3: that is an ES module, but drf-spectacular's page loads a plain script.
+    "REDOC_DIST": "https://cdn.jsdelivr.net/npm/redoc@2.5.4",
 }
 
 SIMPLE_JWT = {

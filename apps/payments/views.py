@@ -3,6 +3,7 @@ from django.db.models import QuerySet
 from django.http import Http404
 from django.shortcuts import get_object_or_404
 from django_filters.rest_framework import DjangoFilterBackend
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.filters import SearchFilter
@@ -18,6 +19,7 @@ from apps.core.idempotency import get_idempotency_key
 from apps.core.permissions import IsAdminOrAbove, IsCustomer
 from apps.payments import gateway, services
 from apps.payments.models import Payment
+from apps.payments.schema import payment_docs, simulate_docs, webhook_docs
 from apps.payments.serializers import (
     AdminPaymentSerializer,
     InitiatePaymentSerializer,
@@ -32,6 +34,7 @@ class PaymentViewSet(ReadOnlyModelViewSet):
 
     permission_classes = [IsCustomer]
     serializer_class = PaymentSerializer
+    queryset = Payment.objects.none()  # Only tells the API docs the type of {id}. The real one is below.
     filter_backends = [DjangoFilterBackend]
     filterset_fields = ["status"]
 
@@ -39,6 +42,7 @@ class PaymentViewSet(ReadOnlyModelViewSet):
         # Only the customer's own payments, so another one is a 404 (D27).
         return Payment.objects.filter(order__user=self.request.user).select_related("order").order_by("-id")
 
+    @payment_docs
     def create(self, request: Request) -> Response:
         """{"order_id": 12}, plus an Idempotency-Key header. 201 for a new payment, 200 for a repeat."""
         key = get_idempotency_key(request)
@@ -56,6 +60,7 @@ class WebhookView(APIView):
     authentication_classes = []
     permission_classes = [AllowAny]
 
+    @webhook_docs
     def post(self, request: Request) -> Response:
         # request.body is the exact bytes that were signed. request.data would be parsed already.
         result = services.handle_webhook(request.body, request.headers.get("X-Signature", ""))
@@ -67,6 +72,7 @@ class SimulateView(APIView):
 
     permission_classes = [IsCustomer]
 
+    @simulate_docs
     def post(self, request: Request, transaction_ref: str) -> Response:
         if not settings.ENABLE_PAYMENT_SIMULATOR:
             raise Http404
@@ -95,6 +101,7 @@ class AdminPaymentViewSet(ListModelMixin, GenericViewSet):
     ordering_fields = ["created_at", "amount"]
     ordering = ["-created_at"]
 
+    @extend_schema(request=RefundSerializer, responses={200: AdminPaymentSerializer})
     @action(detail=True, methods=["post"])
     def refund(self, request: Request, pk: str) -> Response:
         """{"reason": "Arrived broken"}"""

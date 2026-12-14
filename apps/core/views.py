@@ -2,6 +2,8 @@ import logging
 
 from django.db import Error as DatabaseError
 from django.db import connection
+from drf_spectacular.utils import extend_schema
+from rest_framework import serializers
 from rest_framework.permissions import AllowAny
 from rest_framework.request import Request
 from rest_framework.response import Response
@@ -12,9 +14,15 @@ from apps.core.exceptions import DatabaseUnavailable
 logger = logging.getLogger(__name__)
 
 
+class HealthSerializer(serializers.Serializer):
+    status = serializers.CharField()
+    database = serializers.CharField()
+
+
 class HealthView(APIView):
     permission_classes = [AllowAny]
 
+    @extend_schema(responses=HealthSerializer)
     def get(self, request: Request) -> Response:
         try:
             with connection.cursor() as cursor:

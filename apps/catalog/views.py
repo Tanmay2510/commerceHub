@@ -1,5 +1,6 @@
 from django.db.models import Prefetch, QuerySet
 from django_filters.rest_framework import DjangoFilterBackend
+from drf_spectacular.utils import extend_schema
 from rest_framework import mixins, status
 from rest_framework.decorators import action
 from rest_framework.filters import SearchFilter
@@ -95,11 +96,13 @@ class AdminCategoryViewSet(CatalogAdminViewSet):
     def perform_update(self, serializer: BaseSerializer) -> None:
         serializer.instance = services.update_category(serializer.instance, serializer.validated_data)
 
+    @extend_schema(request=None)
     @action(detail=True, methods=["post"])
     def deactivate(self, request: Request, pk: str) -> Response:
         category = services.set_category_active(self.get_object(), False)
         return Response(self.get_serializer(category).data)
 
+    @extend_schema(request=None)
     @action(detail=True, methods=["post"])
     def reactivate(self, request: Request, pk: str) -> Response:
         category = services.set_category_active(self.get_object(), True)
@@ -123,11 +126,13 @@ class AdminProductViewSet(CatalogAdminViewSet):
     def perform_update(self, serializer: BaseSerializer) -> None:
         serializer.instance = services.update_product(serializer.instance, serializer.validated_data)
 
+    @extend_schema(request=None)
     @action(detail=True, methods=["post"])
     def deactivate(self, request: Request, pk: str) -> Response:
         product = services.set_product_active(self.get_object(), False)
         return Response(self.get_serializer(product).data)
 
+    @extend_schema(request=None)
     @action(detail=True, methods=["post"])
     def reactivate(self, request: Request, pk: str) -> Response:
         product = services.set_product_active(self.get_object(), True)

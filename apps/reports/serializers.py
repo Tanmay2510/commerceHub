@@ -101,3 +101,18 @@ class PurchaseSerializer(OrderSummarySerializer):
 
     class Meta(OrderSummarySerializer.Meta):
         fields = [*OrderSummarySerializer.Meta.fields, "items"]
+
+
+class PurchasePageSerializer(serializers.Serializer):
+    """Documentation only: what the paginator returns."""
+
+    count = serializers.IntegerField()
+    next = serializers.URLField(allow_null=True)
+    previous = serializers.URLField(allow_null=True)
+    results = PurchaseSerializer(many=True)
+
+
+class CustomerPurchasesSerializer(serializers.Serializer):
+    customer = CustomerSerializer()
+    totals = CustomerTotalsSerializer()
+    orders = PurchasePageSerializer()

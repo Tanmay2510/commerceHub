@@ -1,6 +1,8 @@
 from django.db.models import QuerySet
 from django.http import StreamingHttpResponse
 from django_filters.rest_framework import DjangoFilterBackend
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema
 from rest_framework import status
 from rest_framework.decorators import action
 from rest_framework.filters import SearchFilter
@@ -18,6 +20,7 @@ from apps.orders import services, state_machine
 from apps.orders.export import order_csv_lines
 from apps.orders.filters import AdminOrderFilter
 from apps.orders.models import Order, OrderStatus
+from apps.orders.schema import checkout_docs
 from apps.orders.serializers import (
     AdminOrderDetailSerializer,
     AdminOrderSummarySerializer,
@@ -34,6 +37,7 @@ class CheckoutView(APIView):
 
     permission_classes = [IsCustomer]
 
+    @checkout_docs
     def post(self, request: Request) -> Response:
         key = get_idempotency_key(request)
         serializer = CheckoutSerializer(data=request.data)
@@ -48,6 +52,7 @@ class OrderViewSet(ReadOnlyModelViewSet):
     """?status=PENDING&page=2"""
 
     permission_classes = [IsCustomer, IsOwner]
+    queryset = Order.objects.none()  # Only tells the API docs the type of {id}. The real one is below.
     filter_backends = [DjangoFilterBackend]
     filterset_fields = ["status"]
 
@@ -60,6 +65,7 @@ class OrderViewSet(ReadOnlyModelViewSet):
     def get_serializer_class(self) -> type[BaseSerializer]:
         return OrderDetailSerializer if self.action == "retrieve" else OrderSummarySerializer
 
+    @extend_schema(request=CancelOrderSerializer, responses={200: OrderDetailSerializer})
     @action(detail=True, methods=["post"])
     def cancel(self, request: Request, pk: str) -> Response:
         """{"reason": "Ordered by mistake"}"""
@@ -92,6 +98,7 @@ class AdminOrderViewSet(ReadOnlyModelViewSet):
     def get_serializer_class(self) -> type[BaseSerializer]:
         return AdminOrderDetailSerializer if self.action == "retrieve" else AdminOrderSummarySerializer
 
+    @extend_schema(responses={(200, "text/csv"): OpenApiTypes.STR})
     @action(detail=False)
     def export(self, request: Request) -> StreamingHttpResponse:
         """The same search, filters and ordering as the list, as a CSV file with every matching order."""
@@ -102,6 +109,7 @@ class AdminOrderViewSet(ReadOnlyModelViewSet):
             headers={"Content-Disposition": f'attachment; filename="orders-{business_today()}.csv"'},
         )
 
+    @extend_schema(request=AdminTransitionSerializer, responses={200: AdminOrderDetailSerializer})
     @action(detail=True, methods=["post"])
     def transition(self, request: Request, pk: str) -> Response:
         """{"to_status": "SHIPPED", "reason": "Handed to the courier"}"""
