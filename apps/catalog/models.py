@@ -57,6 +57,13 @@ class Product(models.Model):
     objects = ProductQuerySet.as_manager()
 
     class Meta:
+        # One per sort order of the product list, measured in docs/performance.md. Each can be read from either end.
+        # The id is the tie-breaker of StableOrderingFilter.
+        indexes = [
+            models.Index(fields=["created_at", "id"], name="product_created"),
+            models.Index(fields=["price", "id"], name="product_price"),
+            models.Index(fields=["name", "id"], name="product_name"),
+        ]
         constraints = [
             models.UniqueConstraint(Lower("sku"), name="product_sku_unique_ignoring_case"),
             models.UniqueConstraint(fields=["slug"], name="product_slug_unique"),

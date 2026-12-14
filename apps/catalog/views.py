@@ -13,7 +13,7 @@ from rest_framework.viewsets import GenericViewSet, ReadOnlyModelViewSet
 
 from apps.catalog import services
 from apps.catalog.filters import AdminProductFilter, ProductFilter, StableOrderingFilter
-from apps.catalog.models import Category, Product
+from apps.catalog.models import Category, Product, ProductImage
 from apps.catalog.serializers import (
     AdminCategorySerializer,
     AdminProductSerializer,
@@ -46,19 +46,22 @@ class ProductViewSet(ReadOnlyModelViewSet):
     authentication_classes = []
     permission_classes = [AllowAny]
     serializer_class = ProductSerializer
-    # select_related is a JOIN; prefetch_related is one extra query for all images. Both avoid a query per product.
-    # `available` is one more JOIN in the same query.
+    # select_related is a JOIN. `available` is one more JOIN in the same query, so the stock row itself is not loaded.
     queryset = (
-        Product.objects.visible()
-        .select_related("category")
-        .prefetch_related("images")
-        .annotate(available=available_expression("inventory__"))
+        Product.objects.visible().select_related("category").annotate(available=available_expression("inventory__"))
     )
     filter_backends = [SearchFilter, DjangoFilterBackend, StableOrderingFilter]
     filterset_class = ProductFilter
     search_fields = ["name", "sku", "description"]
     ordering_fields = ["price", "name", "created_at"]
     ordering = ["-created_at"]
+
+    def get_queryset(self) -> QuerySet[Product]:
+        """One extra query for the images of all products on the page. The list gets only the first image of each."""
+        images = ProductImage.objects.order_by("product_id", "position", "id")
+        if self.action == "list":
+            images = images.distinct("product_id")  # DISTINCT ON: the first row of each product in the order above.
+        return super().get_queryset().prefetch_related(Prefetch("images", queryset=images))
 
 
 # --- Admin ---
