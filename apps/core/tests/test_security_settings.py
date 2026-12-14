@@ -66,6 +66,14 @@ def test_lists_are_read_from_the_environment() -> None:
     ) == [["a.example.com", "b.example.com"], ["https://a.example.com"]]
 
 
+def test_the_storage_keys_are_passed_on() -> None:
+    """Under our own names, because AWS_ACCESS_KEY_ID does not reach the app on Vercel."""
+    [storages] = production("STORAGES", S3_ACCESS_KEY_ID="test-id", S3_SECRET_ACCESS_KEY="test-secret")
+
+    options = storages["default"]["OPTIONS"]
+    assert (options["access_key"], options["secret_key"]) == ("test-id", "test-secret")
+
+
 @pytest.mark.parametrize("hosts", ["", "*"])
 def test_production_does_not_start_without_real_host_names(hosts: str) -> None:
     result = load_production("DEBUG", DJANGO_ALLOWED_HOSTS=hosts)
