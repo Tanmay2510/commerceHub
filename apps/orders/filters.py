@@ -1,10 +1,9 @@
-from datetime import date, datetime, time
-from zoneinfo import ZoneInfo
+from datetime import date, time
 
-from django.conf import settings
 from django.db.models import QuerySet
 from django_filters import rest_framework as filters
 
+from apps.core.dates import business_time
 from apps.orders.models import Order
 
 
@@ -22,11 +21,7 @@ class AdminOrderFilter(filters.FilterSet):
         fields = ["status"]
 
     def filter_date_from(self, orders: QuerySet[Order], name: str, day: date) -> QuerySet[Order]:
-        return orders.filter(created_at__gte=_business_time(day, time.min))
+        return orders.filter(created_at__gte=business_time(day, time.min))
 
     def filter_date_to(self, orders: QuerySet[Order], name: str, day: date) -> QuerySet[Order]:
-        return orders.filter(created_at__lte=_business_time(day, time.max))
-
-
-def _business_time(day: date, at: time) -> datetime:
-    return datetime.combine(day, at, tzinfo=ZoneInfo(settings.BUSINESS_TIME_ZONE))
+        return orders.filter(created_at__lte=business_time(day, time.max))

@@ -1,4 +1,5 @@
 from django.db.models import QuerySet
+from django.http import StreamingHttpResponse
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import status
 from rest_framework.decorators import action
@@ -10,9 +11,11 @@ from rest_framework.views import APIView
 from rest_framework.viewsets import ReadOnlyModelViewSet
 
 from apps.catalog.filters import StableOrderingFilter
+from apps.core.dates import business_today
 from apps.core.idempotency import get_idempotency_key
 from apps.core.permissions import IsAdminOrAbove, IsCustomer, IsOwner
 from apps.orders import services, state_machine
+from apps.orders.export import order_csv_lines
 from apps.orders.filters import AdminOrderFilter
 from apps.orders.models import Order, OrderStatus
 from apps.orders.serializers import (
@@ -88,6 +91,16 @@ class AdminOrderViewSet(ReadOnlyModelViewSet):
 
     def get_serializer_class(self) -> type[BaseSerializer]:
         return AdminOrderDetailSerializer if self.action == "retrieve" else AdminOrderSummarySerializer
+
+    @action(detail=False)
+    def export(self, request: Request) -> StreamingHttpResponse:
+        """The same search, filters and ordering as the list, as a CSV file with every matching order."""
+        orders = self.filter_queryset(self.get_queryset())
+        return StreamingHttpResponse(
+            order_csv_lines(orders),
+            content_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="orders-{business_today()}.csv"'},
+        )
 
     @action(detail=True, methods=["post"])
     def transition(self, request: Request, pk: str) -> Response:
