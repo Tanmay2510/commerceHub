@@ -1,0 +1,11 @@
+# What "vercel deploy" must not upload. It does not follow .gitignore for .env files.
+.env
+.env.*
+.git
+.pytest_cache
+**/__pycache__
+**/node_modules
+**/dist
+docs
+media
+staticfiles

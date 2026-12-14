@@ -140,7 +140,7 @@ Required order scenarios:
 - [x] Media files not on an ephemeral filesystem [S3, S12]
 - [x] Migrations as a controlled release step [S12]
 - [x] Production WSGI/ASGI server [S12]
-- [ ] HTTPS and secure settings [S11, S12]
+- [x] HTTPS and secure settings [S11, S12]
 - [x] Health checks for application and database [S1, S12]
 - [x] Any paid plan or trial disclosed [S12]
 - [ ] Publicly accessible during the review window [S12]

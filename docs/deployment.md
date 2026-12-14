@@ -13,8 +13,8 @@ Everything runs in two Docker images: Django (`Dockerfile`) and Nginx with the R
 | Expired orders | Service `scheduler`, every 5 minutes | Workflow `Expire reservations`, every 30 minutes |
 | Product images | Any S3-compatible bucket | Neon Object Storage |
 
-**The live setup has not been deployed yet.** The images, the Compose setup and uploads to an S3-compatible server were tested locally. What
-could not be tested without the accounts is listed at the end.
+**Live since 14 December 2026:** https://commercehub-orcin.vercel.app (API documentation: `/api/docs/`, health check: `/health/`). What was
+checked there, and what was not, is listed at the end.
 
 ## Docker Compose
 
@@ -111,7 +111,7 @@ You need the repository on GitHub, and Node.js and Docker on your computer.
 | `RESERVATION_TTL_MINUTES` | `30` |
 | `S3_BUCKET_NAME`, `S3_REGION_NAME`, `S3_ENDPOINT_URL` | From Neon |
 | `S3_ADDRESSING_STYLE` | `path` (Neon reports `force_path_style: true`) |
-| `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | The Neon storage credential |
+| `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | The Neon storage credential. Not under the usual `AWS_` names: on Vercel those did not reach the container. |
 
 A random value, run twice for the two secrets:
 ```
@@ -170,7 +170,8 @@ Migrations never run when a web container starts. With several containers, all o
   release, and remove the old one in a later release.
 - **Going back:** in Vercel, promote the previous deployment. The database is not changed back, which is the second reason for the rule above.
 - **Without GitHub Actions:** run `docker run --rm --env-file .env.production commercehub-django python manage.py migrate`, and if it
-  succeeds `npx vercel deploy --prod`.
+  succeeds `npx vercel deploy --prod`. From your own computer the tool uploads the folder and **does not skip `.env` files that
+  Git ignores**. `.vercelignore` excludes them; check with `npx vercel deploy --prod --dry` after changing it.
 
 ## Data that must not be lost
 
@@ -199,14 +200,19 @@ Do not remove the variable once there are images, or the product list fails too.
 **Static files** (the CSS and JavaScript of Django admin) are collected while the image is built and served by WhiteNoise from inside Django. They
 belong to the code, so they need no storage.
 
-## Not verified
+## What was checked on the live site
 
-These need the real accounts. Check them during the first release:
-- That Vercel passes the public host name on to Django. If every page gives a 400, look in the logs for `Invalid HTTP_HOST header` and add the
-  name it shows to `DJANGO_ALLOWED_HOSTS`.
-- That the two containers start on Vercel as they do locally. The feature is in beta.
-- Uploading to Neon Object Storage. It was tested with `rclone serve s3`, with path-style addresses and checked access keys.
-- That the workflows run. Their files were only checked for valid syntax, and the migrate command was tried locally.
+On 14 December 2026, after the first release (migrated and deployed from a computer, see "Without GitHub Actions"):
+- `/health/` reports the database, React and Django answer on one address, and plain HTTP is redirected to HTTPS.
+- All migrations ran on Neon, including the `pg_trgm` extension.
+- With the demo accounts: log in, add to the cart, check out twice with the same key (one order), pay, and see the order CONFIRMED. The admin
+  dashboard and the CSV export work, and a customer gets a 403 there.
+- An admin uploaded a product image to Neon Object Storage, and it opens through its signed link.
+- The eleventh wrong login in a minute is refused, also with made-up `X-Forwarded-For` addresses.
+- A warm request for the product list takes about 0.2 seconds from India.
+
+**Not checked yet:**
+- The two GitHub workflows. Their secrets are not set, so the expiry job is off and unpaid orders keep their stock.
 - How long the first visit takes after a quiet time.
 - What Vercel charges for storing images on the free plan. Its price list says $0.10 per GB and names no free amount.
 
