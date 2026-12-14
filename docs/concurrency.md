@@ -90,7 +90,7 @@ with transaction.atomic():
 | | Conditional UPDATE | `select_for_update()` |
 |---|---|---|
 | Use when | The rule is a simple condition on one row | Several steps depend on what was read |
-| Here | reserve, release, sell, adjust | moving a category, changing an order's status; later: payments |
+| Here | reserve, release, sell, adjust | moving a category, changing an order's status, payments and refunds |
 | Queries | 1 | at least 2 |
 | Easy to get wrong | Forgetting to check the number of rows | Using data that was read before the lock |
 
@@ -180,6 +180,17 @@ Order status changes are tested the same way, in `apps/orders/tests/test_cancell
 | `test_two_concurrent_cancels_release_stock_once` | A `Barrier` after both requests have read PENDING | One release, and the loser gets `INVALID_TRANSITION` |
 | `test_cancel_and_ship_at_the_same_moment` | The same, with one admin cancelling and one shipping | The units are released or sold, never both |
 
+Payments are tested the same way, in `apps/payments/tests/`:
+
+| Test | What is forced | What it proves |
+|---|---|---|
+| `test_same_webhook_from_concurrent_threads` | A `Barrier` after all five have checked the signature | The unique `event_id`: one is processed, four are duplicates |
+| `test_success_and_failure_events_at_the_same_moment` | A `Barrier` after both have found the payment | The locks: the second event sees a finished payment |
+| `test_cancel_and_success_webhook_at_the_same_moment` | Two threads released together | No deadlock, one release, and the money goes back |
+| `test_every_path_locks_the_order_before_the_payment` | Nothing: it reads the locks from the SQL | The lock order (D34), without needing unlucky timing |
+| `test_two_expiry_runs_at_the_same_moment` | A `Barrier` after both have listed the order | One of them cancels it |
+| `test_an_order_paid_after_the_list_was_made_is_not_cancelled` | The payment arrives between listing and locking | An old list is never trusted |
+
 Any exception that is not a clean refusal, such as a deadlock or a broken constraint, fails the test.
 
 ### Checking the tests themselves
@@ -194,6 +205,15 @@ A concurrency test that cannot fail proves nothing, so I removed each safeguard 
 | `@transaction.atomic` on checkout | All three `test_server_error_midway_rolls_back` cases fail |
 | The cart lock | `test_duplicate_checkout_concurrently` fails, 5 runs out of 5. The unique constraint still prevented a second order |
 | `select_for_update()` in `transition` | Both tests in `test_cancellation.py` above fail, 3 runs out of 3. The loser got as far as the stock change and was stopped there |
+| The unique `event_id` (a random one is stored) | Both `test_same_webhook_...` tests fail |
+| Both locks in the webhook | The two "same moment" tests and the lock-order test fail |
+| Order before payment in the webhook (locked the other way round) | The lock-order test and the cancel test for a paid order fail |
+| `skip_locked` in the expiry command | `test_an_order_that_is_being_worked_on_is_skipped` fails |
+| The second look under the lock in the expiry command | `test_an_order_paid_after_the_list_was_made_is_not_cancelled` fails |
+| The order lock when starting a payment | `test_same_initiation_from_concurrent_threads_creates_one_payment` fails |
+| The savepoint around the webhook event | **Nothing fails.** The handler runs no query after a duplicate, so it does not need it today. It protects later changes (D37) |
+
+The payment rows were each tried once, not several times.
 
 The cart lock was instructive. Removing only `select_for_update()` changed nothing, because `lock_cart` also updates `updated_at`, and every
 UPDATE locks its row too. `select_for_update()` still matters: it takes the lock **before** reading, so the coupon on the cart cannot be

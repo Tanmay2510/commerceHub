@@ -2,6 +2,17 @@
 
 The full deployment guide is written in Slice 12. This file records rules that earlier slices already depend on.
 
+## Payments
+
+| Variable | Meaning |
+|---|---|
+| `PAYMENT_WEBHOOK_SECRET` | Required: the app does not start without it. Use a long random value, different from development. |
+| `ENABLE_PAYMENT_SIMULATOR` | `true` on the demo, so evaluators can pay (A24). Off unless set. |
+| `RESERVATION_TTL_MINUTES` | Minutes before an unpaid order expires. 30 unless set. |
+
+**Not done yet:** `python manage.py expire_reservations` must run every few minutes, or unpaid orders keep their stock for ever. How the
+chosen host can schedule it is checked in Slice 12 (D23).
+
 ## Uploaded files (product images)
 
 **Permanent uploads must never sit on a container's own filesystem.** On most hosting platforms that disk is ephemeral: a

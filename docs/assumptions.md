@@ -7,6 +7,7 @@ A45 to A49 were added in Slice 4 and approved on 14 December 2026.
 A50 to A56 were added in Slice 5 and approved on 14 December 2026.
 A57 to A60 were added in Slice 6a and approved on 14 December 2026.
 A61 to A64 were added in Slice 7 and approved on 14 December 2026.
+A65 to A70 were added in Slice 8 and approved on 14 December 2026.
 
 ## Pricing
 - **A1. Currency** is INR only.
@@ -81,6 +82,18 @@ A61 to A64 were added in Slice 7 and approved on 14 December 2026.
   need checking first; an admin uses a stock adjustment.
 - **A24. The payment simulator** is deliberately enabled on the demo deployment so evaluators can pay. It would be off with a
   real provider.
+
+- **A65. A webhook for an unknown transaction** gets a 404 and is not recorded, so the provider's retry can still work. This covers an
+  event that arrives before we have saved the payment.
+- **A66. A webhook with the wrong amount or currency** is recorded and logged as an error, but changes nothing. The answer is 200,
+  because a retry would not help. The order stays unpaid until it expires, and a person has to look at the payment.
+- **A67. A finished payment never changes again.** A success after a failure for the same payment is ignored and logged.
+- **A68. Cancelling an unpaid order leaves its open payment INITIATED,** because the customer may still be paying. The provider's event
+  closes it (A22).
+- **A69. Repeating an admin refund** returns the refunded payment with 200. An order that is not delivered yet is cancelled instead, or
+  delivered first if it is already shipped; until then a refund is a 409.
+- **A70. Who refunded and why** is in the order history for a cancelled or delivered order. Refunding a late payment does not change the
+  order's status, so there it is only written to the server log.
 
 ## Accounts
 - **A25. Public registration** creates customers only.
