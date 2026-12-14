@@ -8,6 +8,7 @@ A50 to A56 were added in Slice 5 and approved on 14 December 2026.
 A57 to A60 were added in Slice 6a and approved on 14 December 2026.
 A61 to A64 were added in Slice 7 and approved on 14 December 2026.
 A65 to A70 were added in Slice 8 and approved on 14 December 2026.
+A71 to A77 were added in Slice 9 and approved on 14 December 2026.
 
 ## Pricing
 - **A1. Currency** is INR only.
@@ -49,7 +50,7 @@ A65 to A70 were added in Slice 8 and approved on 14 December 2026.
 - **A13. Billing address** defaults to the shipping address.
 - **A14. Low stock** means available <= the product's threshold.
 - **A45. New products start with zero stock.** An admin adds the first units with an adjustment, so the ledger explains every unit.
-- **A46. The low-stock threshold** is 5 unless changed per product. There is no API endpoint for it yet; Django admin will edit it (S9).
+- **A46. The low-stock threshold** is 5 unless changed per product. There is no API endpoint for it; it is edited in Django admin.
 - **A47. The low-stock list includes deactivated products,** because they may still have stock in the warehouse.
 - **A48. The public sees the exact number available,** but not on-hand or reserved stock.
 - **A49. One adjustment** needs a reason and can change at most 1,000,000 units, which catches typing mistakes.
@@ -115,3 +116,18 @@ A65 to A70 were added in Slice 8 and approved on 14 December 2026.
 - **A28. Revenue** is the grand total of orders with a SUCCEEDED payment, excluding CANCELLED and REFUNDED orders.
 - **A29. Report days and months** use the Asia/Kolkata time zone. Timestamps are stored in UTC.
 - **A30. Report date** is the date the order was placed.
+- **A71. Dashboard counts:** customers are all accounts with the CUSTOMER role, also deactivated ones. Active products are those with their
+  own `is_active` on, even if their category is hidden. Low stock includes deactivated products (A47).
+- **A72. Default periods:** daily sales shows the last 30 days, and monthly revenue starts in the same month of last year. The other reports
+  cover all time. All of them accept `date_from` and `date_to`, both included.
+- **A73. Days and months without sales** are left out of the reports instead of being shown as 0.
+- **A74. Best sellers and top categories** count only orders that count as revenue (A28). `sales` is the sum of the line totals, before
+  coupon discounts, tax and shipping, because those belong to the whole order. Best sellers are ranked by units, categories by sales.
+- **A75. Names in those two reports** are the product's current name and category. The amounts are the ones copied at checkout (D6).
+- **A76. The CSV export** contains every order that matches the filters, not one page. Dates are in Indian time. A text cell that starts
+  with `=`, `+`, `-`, `@`, a tab or a carriage return gets a `'` in front.
+
+## Django admin
+- **A77. Both admin roles can log in** at `/admin/`, with a session cookie that does not work for the API. They can edit categories, products,
+  coupons and the low-stock threshold, under the same rules as in the API. Everything else is read-only, users included, because the
+  rules on who may change whom are in the API. Nothing can be deleted, and refresh tokens and password hashes are not shown.

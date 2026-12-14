@@ -31,6 +31,8 @@ class Payment(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
+        # All payments newest first. Measured in docs/indexes.md.
+        indexes = [models.Index(fields=["created_at", "id"], name="payment_created")]
         constraints = [
             models.UniqueConstraint(fields=["transaction_ref"], name="payment_transaction_ref_unique"),
             models.UniqueConstraint(fields=["order", "idempotency_key"], name="payment_once_per_idempotency_key"),

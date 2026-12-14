@@ -51,6 +51,8 @@ class Order(models.Model):
         indexes = [
             models.Index(fields=["user", "created_at"], name="order_user_created"),
             models.Index(fields=["status", "created_at"], name="order_status_created"),
+            # Reports over a period, and all orders newest first. Measured in docs/indexes.md.
+            models.Index(fields=["created_at", "id"], name="order_created"),
         ]
         constraints = [
             models.UniqueConstraint(fields=["order_number"], name="order_number_unique"),
