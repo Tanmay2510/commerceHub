@@ -9,6 +9,7 @@ A57 to A60 were added in Slice 6a and approved on 14 December 2026.
 A61 to A64 were added in Slice 7 and approved on 14 December 2026.
 A65 to A70 were added in Slice 8 and approved on 14 December 2026.
 A71 to A77 were added in Slice 9 and approved on 14 December 2026.
+A78 to A82 were added in Slice 9b and approved on 14 December 2026.
 
 ## Pricing
 - **A1. Currency** is INR only.
@@ -131,3 +132,15 @@ A71 to A77 were added in Slice 9 and approved on 14 December 2026.
 - **A77. Both admin roles can log in** at `/admin/`, with a session cookie that does not work for the API. They can edit categories, products,
   coupons and the low-stock threshold, under the same rules as in the API. Everything else is read-only, users included, because the
   rules on who may change whom are in the API. Nothing can be deleted, and refresh tokens and password hashes are not shown.
+
+## Frontend
+- **A78. One Idempotency-Key per attempt** is kept in memory by the page. Pressing the button again sends the same key; another address is a
+  new attempt. After a page reload the key is gone. Checkout is still safe then, because the first order emptied the cart. A payment
+  continues with the one the API names in `PAYMENT_IN_PROGRESS` (D36).
+- **A79. The dashboard offers every status the endpoint accepts** for every order and shows the API's refusal, instead of copying the
+  transition table into the UI. Only the customer's cancel button is hidden when it would be pointless.
+- **A80. Dates are shown in Indian time** for everyone, like the reports (A29).
+- **A81. Logging out reloads the page** at the shop, so nothing of the previous user stays in memory.
+- **A82. Admins use two places:** the React pages under `/dashboard` for orders, stock, payments and refunds, user access and product
+  images, and Django admin for products, categories, coupons and low-stock thresholds. Only changing a role has no screen; it needs a
+  super admin and the API.

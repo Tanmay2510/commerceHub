@@ -4,8 +4,8 @@ Source: the assignment brief. `[S4]` is the slice that delivers the line (see `d
 Tick a line only when a test or a manual check proves it.
 
 ## 1. Interfaces
-- [ ] Customer application: browse, search, cart, checkout, simulated payment, track orders [S9b]
-- [ ] Admin dashboard: products, categories, inventory, customers, orders, coupons, payments, reports [S9, S9b]
+- [x] Customer application: browse, search, cart, checkout, simulated payment, track orders [S9b]
+- [x] Admin dashboard: products, categories, inventory, customers, orders, coupons, payments, reports [S9, S9b]
 - [ ] REST APIs suitable for web or mobile clients [S2-S9]
 - [ ] Important rules enforced on the server and in the database, not only in the UI [S2-S8]
 
@@ -93,7 +93,7 @@ Required order scenarios:
 - [x] Totals from the database: customers, active products, orders, revenue, pending and cancelled orders, low stock [S9]
 - [x] Recent orders and transactions [S9]
 - [x] Daily or monthly sales summaries [S9]
-- [ ] Admins manage catalogue, inventory, orders, customers, coupons and payment records [S2-S9, S9b]
+- [x] Admins manage catalogue, inventory, orders, customers, coupons and payment records [S2-S9, S9b]
 - [x] Order report: search, filter, sort and paginate [S9]
 - [x] Order report: CSV export [S9]
 - [x] No hardcoded numbers [S9]
