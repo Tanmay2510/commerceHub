@@ -12,13 +12,19 @@ from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
+
+def env_list(name: str) -> list[str]:
+    """Turns "a.com, b.com" into ["a.com", "b.com"]."""
+    return [item.strip() for item in os.environ.get(name, "").split(",") if item.strip()]
+
+
+def env_bool(name: str, default: bool) -> bool:
+    return os.environ.get(name, str(default)).lower() == "true"
+
+
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 DEBUG = False
-ALLOWED_HOSTS = [
-    host.strip()
-    for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",")
-    if host.strip()
-]
+ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS")
 
 INSTALLED_APPS = [
     "django.contrib.admin",
@@ -119,7 +125,7 @@ PAYMENT_WEBHOOK_SECRET = os.environ["PAYMENT_WEBHOOK_SECRET"]
 if not PAYMENT_WEBHOOK_SECRET:
     raise ImproperlyConfigured("PAYMENT_WEBHOOK_SECRET is empty, so anybody could sign a webhook.")
 # Lets customers decide the outcome of their own payment. For demos only (D20, A24).
-ENABLE_PAYMENT_SIMULATOR = os.environ.get("ENABLE_PAYMENT_SIMULATOR", "").lower() == "true"
+ENABLE_PAYMENT_SIMULATOR = env_bool("ENABLE_PAYMENT_SIMULATOR", default=False)
 # How long an unpaid order keeps its stock (A10). Applied by `manage.py expire_reservations`.
 RESERVATION_TTL_MINUTES = int(os.environ.get("RESERVATION_TTL_MINUTES", "30"))
 
